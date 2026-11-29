@@ -120,7 +120,7 @@ export const SessionTypeActions = ({
 							top: position.top,
 							right: position.right
 						}}
-						className="z-50 flex min-w-36 flex-col rounded-md border border-gray-200 bg-white p-1 shadow-lg"
+						className="border-border bg-card z-50 flex min-w-36 flex-col rounded-md border p-1 shadow-lg"
 					>
 						<Button asChild variant="ghost" size="sm" className="justify-start">
 							<Link href={`/dashboard/session-types/${sessionType.id}`}>

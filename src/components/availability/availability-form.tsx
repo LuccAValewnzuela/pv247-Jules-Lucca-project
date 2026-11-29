@@ -5,6 +5,7 @@ import { useActionState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { initialAvailabilityActionState } from '@/lib/availability';
 import { createAvailabilityBlock } from '@/server/availability-actions';
 
@@ -29,9 +30,9 @@ export const AvailabilityForm = () => {
 			className="flex max-w-xl flex-col gap-4"
 		>
 			<div>
-				<label htmlFor="startsAt" className="font-medium">
+				<Label htmlFor="startsAt" className="font-medium">
 					Start
-				</label>
+				</Label>
 				<Input
 					id="startsAt"
 					name="startsAt"
@@ -48,9 +49,9 @@ export const AvailabilityForm = () => {
 			</div>
 
 			<div>
-				<label htmlFor="endsAt" className="font-medium">
+				<Label htmlFor="endsAt" className="font-medium">
 					End
-				</label>
+				</Label>
 				<Input
 					id="endsAt"
 					name="endsAt"

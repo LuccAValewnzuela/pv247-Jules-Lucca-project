@@ -117,7 +117,7 @@ export const BookingsCalendar = ({
 					{legend.map(booking => (
 						<li
 							key={booking.sessionType.id}
-							className="flex items-center gap-2 text-sm text-gray-600"
+							className="text-muted-foreground flex items-center gap-2 text-sm"
 						>
 							<span
 								className={cn(
@@ -131,11 +131,11 @@ export const BookingsCalendar = ({
 				</ul>
 			)}
 
-			<div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg border border-gray-200 bg-gray-200">
+			<div className="bg-border grid grid-cols-7 gap-px overflow-hidden rounded-lg border">
 				{WEEKDAYS.map(weekday => (
 					<div
 						key={weekday}
-						className="bg-gray-50 px-2 py-1 text-center text-xs font-medium text-gray-500"
+						className="bg-muted text-muted-foreground px-2 py-1 text-center text-xs font-medium"
 					>
 						{weekday}
 					</div>
@@ -144,14 +144,15 @@ export const BookingsCalendar = ({
 					<div
 						key={day.date}
 						className={cn(
-							'min-h-28 bg-white p-2',
-							!day.inMonth && 'bg-gray-50 text-gray-400'
+							'bg-card min-h-28 p-2',
+							!day.inMonth && 'bg-muted text-muted-foreground'
 						)}
 					>
 						<span
 							className={cn(
 								'inline-flex size-6 items-center justify-center rounded-full text-xs',
-								day.isToday && 'bg-gray-900 font-semibold text-white'
+								day.isToday &&
+									'bg-primary text-primary-foreground font-semibold'
 							)}
 						>
 							{day.day}
@@ -173,7 +174,7 @@ export const BookingsCalendar = ({
 											className={cn(
 												'flex w-full flex-col gap-0.5 rounded border px-1.5 py-1 text-left text-xs',
 												color.chip,
-												selectedId === booking.id && 'ring-2 ring-gray-400'
+												selectedId === booking.id && 'ring-ring ring-2'
 											)}
 										>
 											<span className="flex items-center gap-1">
@@ -189,7 +190,7 @@ export const BookingsCalendar = ({
 														: booking.sessionType.name}
 												</span>
 											</span>
-											<span className="text-gray-600">
+											<span className="text-muted-foreground">
 												{formatDuration(booking.startsAt, booking.endsAt)}
 											</span>
 										</button>
@@ -204,7 +205,7 @@ export const BookingsCalendar = ({
 			{selected && (
 				<section
 					aria-live="polite"
-					className="rounded-lg border border-gray-200 p-4"
+					className="border-border rounded-lg border p-4"
 				>
 					<div className="flex flex-wrap items-center gap-3">
 						<div>
@@ -222,30 +223,30 @@ export const BookingsCalendar = ({
 								</span>
 							)}
 						</div>
-						<span className="rounded bg-gray-100 px-2 py-0.5 text-xs">
+						<span className="bg-muted rounded px-2 py-0.5 text-xs">
 							{statusLabels[selected.status]}
 						</span>
 					</div>
 					<dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
 						<div>
-							<dt className="text-gray-500">When</dt>
+							<dt className="text-muted-foreground">When</dt>
 							<dd>{formatPragueDateTime(selected.startsAt)}</dd>
 							<dd>{formatTimeRange(selected.startsAt, selected.endsAt)}</dd>
 						</div>
 						<div>
-							<dt className="text-gray-500">Duration</dt>
+							<dt className="text-muted-foreground">Duration</dt>
 							<dd>{formatDuration(selected.startsAt, selected.endsAt)}</dd>
 						</div>
 						<div>
-							<dt className="text-gray-500">Price</dt>
+							<dt className="text-muted-foreground">Price</dt>
 							<dd>{formatPriceCents(selected.priceCents)}</dd>
 						</div>
 						<div>
-							<dt className="text-gray-500">Format</dt>
+							<dt className="text-muted-foreground">Format</dt>
 							<dd>{formatLabels[selected.format]}</dd>
 						</div>
 						<div className="sm:col-span-2">
-							<dt className="text-gray-500">Note</dt>
+							<dt className="text-muted-foreground">Note</dt>
 							<dd className="whitespace-pre-wrap">
 								{selected.notes?.trim() || 'No note'}
 							</dd>
@@ -292,7 +293,7 @@ export const BookingsCalendar = ({
 										className="flex flex-wrap items-center gap-3"
 									>
 										<input type="hidden" name="bookingId" value={selected.id} />
-										<p className="text-sm text-gray-600">
+										<p className="text-muted-foreground text-sm">
 											Cancel this booking?
 										</p>
 										<Button
@@ -345,7 +346,7 @@ export const BookingsCalendar = ({
 						{(selected.status === 'pending' ||
 							selected.status === 'confirmed') &&
 							!canCancel(selected.status, selected.startsAt, isTherapist) && (
-								<p className="text-sm text-gray-500">
+								<p className="text-muted-foreground text-sm">
 									Cancellation closes 48 hours before the session.
 								</p>
 							)}

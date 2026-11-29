@@ -19,7 +19,7 @@ const BookingSection = async () => {
 	]);
 	if (sessionTypes.length === 0) {
 		return (
-			<p className="rounded-lg border border-gray-200 p-6 text-sm text-gray-500">
+			<p className="border-border text-muted-foreground rounded-lg border p-6 text-sm">
 				No session types are currently available.
 			</p>
 		);

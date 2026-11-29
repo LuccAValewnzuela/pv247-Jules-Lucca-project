@@ -6,6 +6,7 @@ import { useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { SessionType } from '@/db/schema';
 import { initialSessionTypeActionState } from '@/lib/session-types';
 import {
@@ -36,9 +37,9 @@ export const SessionTypeForm = ({ sessionType }: SessionTypeFormProps) => {
 			{sessionType && <Input type="hidden" name="id" value={sessionType.id} />}
 
 			<div>
-				<label htmlFor="name" className="font-medium">
+				<Label htmlFor="name" className="font-medium">
 					Name
-				</label>
+				</Label>
 				<Input
 					id="name"
 					name="name"
@@ -50,9 +51,9 @@ export const SessionTypeForm = ({ sessionType }: SessionTypeFormProps) => {
 			</div>
 
 			<div>
-				<label htmlFor="description" className="font-medium">
+				<Label htmlFor="description" className="font-medium">
 					Description
-				</label>
+				</Label>
 				<Input
 					id="description"
 					name="description"
@@ -64,9 +65,9 @@ export const SessionTypeForm = ({ sessionType }: SessionTypeFormProps) => {
 			</div>
 
 			<div>
-				<label htmlFor="durationMinutes" className="font-medium">
+				<Label htmlFor="durationMinutes" className="font-medium">
 					Duration, in minutes
-				</label>
+				</Label>
 				<Input
 					id="durationMinutes"
 					name="durationMinutes"
@@ -80,9 +81,9 @@ export const SessionTypeForm = ({ sessionType }: SessionTypeFormProps) => {
 			</div>
 
 			<div>
-				<label htmlFor="price" className="font-medium">
+				<Label htmlFor="price" className="font-medium">
 					Price
-				</label>
+				</Label>
 				<Input
 					id="price"
 					name="price"

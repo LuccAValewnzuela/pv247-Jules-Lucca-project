@@ -11,7 +11,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import {
+	NativeSelect,
+	NativeSelectOption
+} from '@/components/ui/native-select';
 import { Textarea } from '@/components/ui/textarea';
 import { formatPriceCents } from '@/lib/availability';
 import {
@@ -103,10 +107,10 @@ export const BookingForm = ({
 			{isTherapist && (
 				<>
 					<div>
-						<label htmlFor="client" className="font-medium">
+						<Label htmlFor="client" className="font-medium">
 							Client
-						</label>
-						<Select
+						</Label>
+						<NativeSelect
 							id="client"
 							value={clientId}
 							onChange={event => setClientId(event.target.value)}
@@ -116,12 +120,12 @@ export const BookingForm = ({
 							aria-describedby={clientIdError ? 'client-error' : undefined}
 						>
 							{clients.map(client => (
-								<option key={client.id} value={client.id}>
+								<NativeSelectOption key={client.id} value={client.id}>
 									{client.name} · {client.email}
-								</option>
+								</NativeSelectOption>
 							))}
-							<option value="new">New client</option>
-						</Select>
+							<NativeSelectOption value="new">New client</NativeSelectOption>
+						</NativeSelect>
 						{clientId !== 'new' && (
 							<input type="hidden" name="clientId" value={clientId} />
 						)}
@@ -134,9 +138,9 @@ export const BookingForm = ({
 					{clientId === 'new' && (
 						<>
 							<div>
-								<label htmlFor="clientName" className="font-medium">
+								<Label htmlFor="clientName" className="font-medium">
 									Client name
-								</label>
+								</Label>
 								<Input
 									id="clientName"
 									name="clientName"
@@ -155,9 +159,9 @@ export const BookingForm = ({
 							</div>
 
 							<div>
-								<label htmlFor="clientEmail" className="font-medium">
+								<Label htmlFor="clientEmail" className="font-medium">
 									Client email
-								</label>
+								</Label>
 								<Input
 									id="clientEmail"
 									name="clientEmail"
@@ -177,9 +181,9 @@ export const BookingForm = ({
 							</div>
 
 							<div>
-								<label htmlFor="clientPhone" className="font-medium">
+								<Label htmlFor="clientPhone" className="font-medium">
 									Phone (optional)
-								</label>
+								</Label>
 								<Input
 									id="clientPhone"
 									name="clientPhone"
@@ -202,10 +206,10 @@ export const BookingForm = ({
 			)}
 
 			<div>
-				<label htmlFor="sessionTypeId" className="font-medium">
+				<Label htmlFor="sessionTypeId" className="font-medium">
 					Session type
-				</label>
-				<Select
+				</Label>
+				<NativeSelect
 					id="sessionTypeId"
 					name="sessionTypeId"
 					value={sessionTypeId}
@@ -214,18 +218,18 @@ export const BookingForm = ({
 					required
 				>
 					{sessionTypes.map(sessionType => (
-						<option key={sessionType.id} value={sessionType.id}>
+						<NativeSelectOption key={sessionType.id} value={sessionType.id}>
 							{sessionType.name} · {formatPriceCents(sessionType.priceCents)} ·{' '}
 							{sessionType.durationMinutes} min
-						</option>
+						</NativeSelectOption>
 					))}
-				</Select>
+				</NativeSelect>
 			</div>
 
 			<div>
-				<label htmlFor="day" className="font-medium">
+				<Label htmlFor="day" className="font-medium">
 					Day
-				</label>
+				</Label>
 				<Input
 					id="day"
 					type="date"
@@ -239,10 +243,10 @@ export const BookingForm = ({
 			</div>
 
 			<div>
-				<label htmlFor="startsAt" className="font-medium">
+				<Label htmlFor="startsAt" className="font-medium">
 					Time
-				</label>
-				<Select
+				</Label>
+				<NativeSelect
 					id="startsAt"
 					name="startsAt"
 					value={selectedSlot}
@@ -252,26 +256,26 @@ export const BookingForm = ({
 					aria-invalid={startsAtError}
 					aria-describedby={startsAtError ? 'startsAt-error' : undefined}
 				>
-					<option value="">
+					<NativeSelectOption value="">
 						{slotsLoading ? 'Loading times...' : 'Choose a time'}
-					</option>
+					</NativeSelectOption>
 					{slotsForDay.map(slot => (
-						<option key={slot.value} value={slot.value}>
+						<NativeSelectOption key={slot.value} value={slot.value}>
 							{slot.label}
-						</option>
+						</NativeSelectOption>
 					))}
-				</Select>
+				</NativeSelect>
 				<FieldError
 					id={startsAtError ? 'startsAt-error' : undefined}
 					messages={state.errors?.startsAt}
 				/>
 				{!slotsLoading && slots.length === 0 && (
-					<p className="mt-1 text-sm text-gray-500">
+					<p className="text-muted-foreground mt-1 text-sm">
 						No slots available for this session type.
 					</p>
 				)}
 				{!slotsLoading && slots.length > 0 && slotsForDay.length === 0 && (
-					<p className="mt-1 text-sm text-gray-500">
+					<p className="text-muted-foreground mt-1 text-sm">
 						No times available on this day.
 					</p>
 				)}
@@ -281,7 +285,7 @@ export const BookingForm = ({
 				<legend className="font-medium">Format</legend>
 				<div className="mt-2 flex flex-wrap gap-5">
 					{(Object.keys(formatLabels) as BookingFormat[]).map(value => (
-						<label key={value} className="flex items-center gap-2 text-sm">
+						<Label key={value} className="flex items-center gap-2 text-sm">
 							<input
 								type="radio"
 								name="format"
@@ -291,15 +295,15 @@ export const BookingForm = ({
 								className="size-4"
 							/>
 							{formatLabels[value]}
-						</label>
+						</Label>
 					))}
 				</div>
 			</fieldset>
 
 			<div>
-				<label htmlFor="notes" className="font-medium">
+				<Label htmlFor="notes" className="font-medium">
 					Note (optional)
-				</label>
+				</Label>
 				<Textarea
 					id="notes"
 					name="notes"

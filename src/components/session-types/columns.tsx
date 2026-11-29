@@ -38,8 +38,8 @@ export const columns: ColumnDef<SessionType>[] = [
 				<span
 					className={
 						active
-							? 'rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700'
-							: 'rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600'
+							? 'bg-secondary text-secondary-foreground rounded-full px-2 py-0.5 text-xs font-medium'
+							: 'bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs font-medium'
 					}
 				>
 					{active ? 'Active' : 'Inactive'}

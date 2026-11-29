@@ -24,7 +24,7 @@ const TherapistBookingCalendar = async ({
 
 	if (!bookings) {
 		return (
-			<p className="rounded-lg border border-gray-200 p-6 text-sm text-gray-500">
+			<p className="border-border text-muted-foreground rounded-lg border p-6 text-sm">
 				No bookings found.
 			</p>
 		);
