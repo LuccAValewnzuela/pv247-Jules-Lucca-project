@@ -3,9 +3,9 @@
 import { useActionState, useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
 	NativeSelect,
 	NativeSelectOption
@@ -81,10 +81,8 @@ export const RescheduleForm = ({ booking, onClose }: RescheduleFormProps) => {
 
 			<p className="text-sm font-medium">Reschedule booking</p>
 
-			<div>
-				<Label htmlFor="reschedule-day" className="text-sm font-medium">
-					Day
-				</Label>
+			<Field>
+				<FieldLabel htmlFor="reschedule-day">Day</FieldLabel>
 				<Input
 					id="reschedule-day"
 					type="date"
@@ -98,12 +96,10 @@ export const RescheduleForm = ({ booking, onClose }: RescheduleFormProps) => {
 					disabled={pending || loading || slots.length === 0}
 					required
 				/>
-			</div>
+			</Field>
 
-			<div>
-				<Label htmlFor="reschedule-startsAt" className="text-sm font-medium">
-					Time
-				</Label>
+			<Field data-invalid={startsAtError}>
+				<FieldLabel htmlFor="reschedule-startsAt">Time</FieldLabel>
 				<NativeSelect
 					id="reschedule-startsAt"
 					name="startsAt"
@@ -130,16 +126,16 @@ export const RescheduleForm = ({ booking, onClose }: RescheduleFormProps) => {
 					messages={state.errors?.startsAt}
 				/>
 				{!loading && slots.length === 0 && (
-					<p className="text-muted-foreground mt-1 text-sm">
+					<p className="text-muted-foreground text-sm">
 						No slots available for this session type.
 					</p>
 				)}
 				{!loading && slots.length > 0 && slotsForDay.length === 0 && (
-					<p className="text-muted-foreground mt-1 text-sm">
+					<p className="text-muted-foreground text-sm">
 						No times available on this day.
 					</p>
 				)}
-			</div>
+			</Field>
 
 			<FormAlert message={loadError} />
 			<FormAlert message={state.message} />

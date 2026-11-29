@@ -1,12 +1,11 @@
 'use client';
 
-import { redirect } from 'next/navigation';
 import { useActionState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { SessionType } from '@/db/schema';
 import { initialSessionTypeActionState } from '@/lib/session-types';
 import {
@@ -29,17 +28,11 @@ export const SessionTypeForm = ({ sessionType }: SessionTypeFormProps) => {
 	);
 
 	return (
-		<form
-			action={formAction}
-			onSubmit={() => redirect('/dashboard/session-types')}
-			className="flex max-w-xl flex-col gap-4"
-		>
+		<form action={formAction} className="flex flex-col gap-5">
 			{sessionType && <Input type="hidden" name="id" value={sessionType.id} />}
 
-			<div>
-				<Label htmlFor="name" className="font-medium">
-					Name
-				</Label>
+			<Field>
+				<FieldLabel htmlFor="name">Name</FieldLabel>
 				<Input
 					id="name"
 					name="name"
@@ -48,12 +41,10 @@ export const SessionTypeForm = ({ sessionType }: SessionTypeFormProps) => {
 					required
 				/>
 				<FieldError messages={state.errors?.name} />
-			</div>
+			</Field>
 
-			<div>
-				<Label htmlFor="description" className="font-medium">
-					Description
-				</Label>
+			<Field>
+				<FieldLabel htmlFor="description">Description</FieldLabel>
 				<Input
 					id="description"
 					name="description"
@@ -62,12 +53,10 @@ export const SessionTypeForm = ({ sessionType }: SessionTypeFormProps) => {
 					required
 				/>
 				<FieldError messages={state.errors?.description} />
-			</div>
+			</Field>
 
-			<div>
-				<Label htmlFor="durationMinutes" className="font-medium">
-					Duration, in minutes
-				</Label>
+			<Field>
+				<FieldLabel htmlFor="durationMinutes">Duration, in minutes</FieldLabel>
 				<Input
 					id="durationMinutes"
 					name="durationMinutes"
@@ -78,12 +67,10 @@ export const SessionTypeForm = ({ sessionType }: SessionTypeFormProps) => {
 					required
 				/>
 				<FieldError messages={state.errors?.durationMinutes} />
-			</div>
+			</Field>
 
-			<div>
-				<Label htmlFor="price" className="font-medium">
-					Price
-				</Label>
+			<Field>
+				<FieldLabel htmlFor="price">Price</FieldLabel>
 				<Input
 					id="price"
 					name="price"
@@ -96,11 +83,11 @@ export const SessionTypeForm = ({ sessionType }: SessionTypeFormProps) => {
 					required
 				/>
 				<FieldError messages={state.errors?.price} />
-			</div>
+			</Field>
 
 			<FormAlert message={state.message} />
 
-			<Button type="submit" disabled={pending}>
+			<Button type="submit" disabled={pending} className="self-end">
 				{pending
 					? 'Saving...'
 					: sessionType

@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { requireTherapist } from '@/auth/session';
 import { PageHeader } from '@/components/layout';
 import { SessionTypeForm } from '@/components/session-types';
+import { Card, CardContent } from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 import { getSessionTypeById } from '@/server/session-types';
 
@@ -23,7 +24,13 @@ const UpdateSessionType = async ({ params }: UpdateSessionTypeProps) => {
 
 	if (!sessionType) notFound();
 
-	return <SessionTypeForm sessionType={sessionType} />;
+	return (
+		<Card className="max-w-xl">
+			<CardContent>
+				<SessionTypeForm sessionType={sessionType} />
+			</CardContent>
+		</Card>
+	);
 };
 
 const UpdateSessionTypePage = ({

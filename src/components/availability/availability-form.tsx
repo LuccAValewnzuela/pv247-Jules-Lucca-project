@@ -3,9 +3,9 @@
 import { useActionState, useEffect, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { initialAvailabilityActionState } from '@/lib/availability';
 import { createAvailabilityBlock } from '@/server/availability-actions';
 
@@ -27,12 +27,10 @@ export const AvailabilityForm = () => {
 		<form
 			ref={formRef}
 			action={formAction}
-			className="flex max-w-xl flex-col gap-4"
+			className="grid gap-5 sm:grid-cols-2"
 		>
-			<div>
-				<Label htmlFor="startsAt" className="font-medium">
-					Start
-				</Label>
+			<Field data-invalid={startError}>
+				<FieldLabel htmlFor="startsAt">Start</FieldLabel>
 				<Input
 					id="startsAt"
 					name="startsAt"
@@ -46,12 +44,10 @@ export const AvailabilityForm = () => {
 					id={startError ? 'startsAt-error' : undefined}
 					messages={state.errors?.startsAt}
 				/>
-			</div>
+			</Field>
 
-			<div>
-				<Label htmlFor="endsAt" className="font-medium">
-					End
-				</Label>
+			<Field data-invalid={endError}>
+				<FieldLabel htmlFor="endsAt">End</FieldLabel>
 				<Input
 					id="endsAt"
 					name="endsAt"
@@ -65,11 +61,15 @@ export const AvailabilityForm = () => {
 					id={endError ? 'endsAt-error' : undefined}
 					messages={state.errors?.endsAt}
 				/>
-			</div>
+			</Field>
 
-			<FormAlert message={state.message} />
+			<FormAlert message={state.message} className="sm:col-span-2" />
 
-			<Button type="submit" disabled={pending}>
+			<Button
+				type="submit"
+				disabled={pending}
+				className="sm:col-span-2 sm:justify-self-end"
+			>
 				{pending ? 'Adding...' : 'Add availability block'}
 			</Button>
 		</form>

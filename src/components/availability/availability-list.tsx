@@ -9,7 +9,7 @@ type AvailabilityListProps = {
 export const AvailabilityList = ({ blocks }: AvailabilityListProps) => {
 	if (blocks.length === 0) {
 		return (
-			<p className="border-border text-muted-foreground rounded-lg border p-6 text-center text-sm">
+			<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">
 				No upcoming availability blocks.
 			</p>
 		);

@@ -9,7 +9,7 @@ export const FieldError = ({ id, messages }: FieldErrorProps) => {
 	if (!messages?.length) return null;
 
 	return (
-		<p id={id} className="text-destructive mt-1 text-sm">
+		<p id={id} className="text-destructive text-sm">
 			{messages[0]}
 		</p>
 	);

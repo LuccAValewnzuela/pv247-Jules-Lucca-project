@@ -25,7 +25,7 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 
 	if (!bookings) {
 		return (
-			<p className="border-border text-muted-foreground rounded-lg border p-6 text-sm">
+			<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-sm">
 				No client profile is linked to this account.
 			</p>
 		);

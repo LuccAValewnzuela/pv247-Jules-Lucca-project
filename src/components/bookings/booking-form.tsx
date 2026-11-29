@@ -9,13 +9,19 @@ import {
 } from 'react';
 
 import { Button } from '@/components/ui/button';
+import {
+	Field,
+	FieldLabel,
+	FieldLegend,
+	FieldSet
+} from '@/components/ui/field';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
 	NativeSelect,
 	NativeSelectOption
 } from '@/components/ui/native-select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { formatPriceCents } from '@/lib/availability';
 import {
@@ -103,13 +109,11 @@ export const BookingForm = ({
 	const notesError = Boolean(state.errors?.notes?.length);
 
 	return (
-		<form action={formAction} className="flex max-w-xl flex-col gap-5">
+		<form action={formAction} className="flex flex-col gap-5">
 			{isTherapist && (
 				<>
-					<div>
-						<Label htmlFor="client" className="font-medium">
-							Client
-						</Label>
+					<Field data-invalid={clientIdError}>
+						<FieldLabel htmlFor="client">Client</FieldLabel>
 						<NativeSelect
 							id="client"
 							value={clientId}
@@ -133,14 +137,12 @@ export const BookingForm = ({
 							id={clientIdError ? 'client-error' : undefined}
 							messages={state.errors?.clientId}
 						/>
-					</div>
+					</Field>
 
 					{clientId === 'new' && (
 						<>
-							<div>
-								<Label htmlFor="clientName" className="font-medium">
-									Client name
-								</Label>
+							<Field data-invalid={clientNameError}>
+								<FieldLabel htmlFor="clientName">Client name</FieldLabel>
 								<Input
 									id="clientName"
 									name="clientName"
@@ -156,12 +158,10 @@ export const BookingForm = ({
 									id={clientNameError ? 'clientName-error' : undefined}
 									messages={state.errors?.clientName}
 								/>
-							</div>
+							</Field>
 
-							<div>
-								<Label htmlFor="clientEmail" className="font-medium">
-									Client email
-								</Label>
+							<Field data-invalid={clientEmailError}>
+								<FieldLabel htmlFor="clientEmail">Client email</FieldLabel>
 								<Input
 									id="clientEmail"
 									name="clientEmail"
@@ -178,12 +178,10 @@ export const BookingForm = ({
 									id={clientEmailError ? 'clientEmail-error' : undefined}
 									messages={state.errors?.clientEmail}
 								/>
-							</div>
+							</Field>
 
-							<div>
-								<Label htmlFor="clientPhone" className="font-medium">
-									Phone (optional)
-								</Label>
+							<Field data-invalid={clientPhoneError}>
+								<FieldLabel htmlFor="clientPhone">Phone (optional)</FieldLabel>
 								<Input
 									id="clientPhone"
 									name="clientPhone"
@@ -199,16 +197,14 @@ export const BookingForm = ({
 									id={clientPhoneError ? 'clientPhone-error' : undefined}
 									messages={state.errors?.clientPhone}
 								/>
-							</div>
+							</Field>
 						</>
 					)}
 				</>
 			)}
 
-			<div>
-				<Label htmlFor="sessionTypeId" className="font-medium">
-					Session type
-				</Label>
+			<Field>
+				<FieldLabel htmlFor="sessionTypeId">Session type</FieldLabel>
 				<NativeSelect
 					id="sessionTypeId"
 					name="sessionTypeId"
@@ -224,86 +220,82 @@ export const BookingForm = ({
 						</NativeSelectOption>
 					))}
 				</NativeSelect>
-			</div>
+			</Field>
 
-			<div>
-				<Label htmlFor="day" className="font-medium">
-					Day
-				</Label>
-				<Input
-					id="day"
-					type="date"
-					value={selectedDay}
-					min={slots[0]?.date}
-					max={slots[slots.length - 1]?.date}
-					onChange={event => handleDayChange(event.target.value)}
-					disabled={pending || slotsLoading || slots.length === 0}
-					required
-				/>
-			</div>
+			<div className="grid gap-5 sm:grid-cols-2">
+				<Field>
+					<FieldLabel htmlFor="day">Day</FieldLabel>
+					<Input
+						id="day"
+						type="date"
+						value={selectedDay}
+						min={slots[0]?.date}
+						max={slots[slots.length - 1]?.date}
+						onChange={event => handleDayChange(event.target.value)}
+						disabled={pending || slotsLoading || slots.length === 0}
+						required
+					/>
+				</Field>
 
-			<div>
-				<Label htmlFor="startsAt" className="font-medium">
-					Time
-				</Label>
-				<NativeSelect
-					id="startsAt"
-					name="startsAt"
-					value={selectedSlot}
-					onChange={event => setSelectedSlot(event.target.value)}
-					disabled={pending || slotsLoading || slotsForDay.length === 0}
-					required
-					aria-invalid={startsAtError}
-					aria-describedby={startsAtError ? 'startsAt-error' : undefined}
-				>
-					<NativeSelectOption value="">
-						{slotsLoading ? 'Loading times...' : 'Choose a time'}
-					</NativeSelectOption>
-					{slotsForDay.map(slot => (
-						<NativeSelectOption key={slot.value} value={slot.value}>
-							{slot.label}
+				<Field data-invalid={startsAtError}>
+					<FieldLabel htmlFor="startsAt">Time</FieldLabel>
+					<NativeSelect
+						id="startsAt"
+						name="startsAt"
+						value={selectedSlot}
+						onChange={event => setSelectedSlot(event.target.value)}
+						disabled={pending || slotsLoading || slotsForDay.length === 0}
+						required
+						aria-invalid={startsAtError}
+						aria-describedby={startsAtError ? 'startsAt-error' : undefined}
+					>
+						<NativeSelectOption value="">
+							{slotsLoading ? 'Loading times...' : 'Choose a time'}
 						</NativeSelectOption>
-					))}
-				</NativeSelect>
-				<FieldError
-					id={startsAtError ? 'startsAt-error' : undefined}
-					messages={state.errors?.startsAt}
-				/>
-				{!slotsLoading && slots.length === 0 && (
-					<p className="text-muted-foreground mt-1 text-sm">
-						No slots available for this session type.
-					</p>
-				)}
-				{!slotsLoading && slots.length > 0 && slotsForDay.length === 0 && (
-					<p className="text-muted-foreground mt-1 text-sm">
-						No times available on this day.
-					</p>
-				)}
+						{slotsForDay.map(slot => (
+							<NativeSelectOption key={slot.value} value={slot.value}>
+								{slot.label}
+							</NativeSelectOption>
+						))}
+					</NativeSelect>
+					<FieldError
+						id={startsAtError ? 'startsAt-error' : undefined}
+						messages={state.errors?.startsAt}
+					/>
+					{!slotsLoading && slots.length === 0 && (
+						<p className="text-muted-foreground text-sm">
+							No slots available for this session type.
+						</p>
+					)}
+					{!slotsLoading && slots.length > 0 && slotsForDay.length === 0 && (
+						<p className="text-muted-foreground text-sm">
+							No times available on this day.
+						</p>
+					)}
+				</Field>
 			</div>
 
-			<fieldset disabled={pending}>
-				<legend className="font-medium">Format</legend>
-				<div className="mt-2 flex flex-wrap gap-5">
+			<FieldSet disabled={pending}>
+				<FieldLegend variant="label">Format</FieldLegend>
+				<RadioGroup
+					name="format"
+					value={format}
+					onValueChange={value => setFormat(value as BookingFormat)}
+					className="flex flex-wrap gap-6"
+				>
 					{(Object.keys(formatLabels) as BookingFormat[]).map(value => (
-						<Label key={value} className="flex items-center gap-2 text-sm">
-							<input
-								type="radio"
-								name="format"
-								value={value}
-								checked={format === value}
-								onChange={() => setFormat(value)}
-								className="size-4"
-							/>
-							{formatLabels[value]}
-						</Label>
+						<Field key={value} orientation="horizontal" className="w-auto">
+							<RadioGroupItem value={value} id={`format-${value}`} />
+							<FieldLabel htmlFor={`format-${value}`} className="font-normal">
+								{formatLabels[value]}
+							</FieldLabel>
+						</Field>
 					))}
-				</div>
-			</fieldset>
+				</RadioGroup>
+			</FieldSet>
 
-			<div>
-				<Label htmlFor="notes" className="font-medium">
-					Note (optional)
-				</Label>
+			<Field data-invalid={notesError}>
+				<FieldLabel htmlFor="notes">Note (optional)</FieldLabel>
 				<Textarea
 					id="notes"
 					name="notes"
@@ -316,11 +308,15 @@ export const BookingForm = ({
 					id={notesError ? 'notes-error' : undefined}
 					messages={state.errors?.notes}
 				/>
-			</div>
+			</Field>
 
 			<FormAlert message={state.message} />
 
-			<Button type="submit" disabled={pending || slotsLoading || !selectedSlot}>
+			<Button
+				type="submit"
+				disabled={pending || slotsLoading || !selectedSlot}
+				className="self-end"
+			>
 				{pending
 					? 'Creating...'
 					: isTherapist
