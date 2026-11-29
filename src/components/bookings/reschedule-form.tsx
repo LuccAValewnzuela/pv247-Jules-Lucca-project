@@ -75,7 +75,7 @@ export const RescheduleForm = ({ booking, onClose }: RescheduleFormProps) => {
 	return (
 		<form
 			action={formAction}
-			className="border-border mt-4 flex flex-col gap-3 rounded-md border p-3"
+			className="flex flex-col gap-3 rounded-lg border p-3"
 		>
 			<input type="hidden" name="bookingId" value={booking.id} />
 

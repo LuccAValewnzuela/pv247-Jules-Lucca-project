@@ -19,22 +19,13 @@ const monthLabelFormatter = new Intl.DateTimeFormat('en-GB', {
 	year: 'numeric'
 });
 
+// based on the theme chart tokens so it follows light / dark mode
 const SESSION_TYPE_COLORS = [
-	{ swatch: 'bg-sky-500', chip: 'border-sky-200 bg-sky-50 text-sky-900' },
-	{
-		swatch: 'bg-violet-500',
-		chip: 'border-violet-200 bg-violet-50 text-violet-900'
-	},
-	{
-		swatch: 'bg-emerald-500',
-		chip: 'border-emerald-200 bg-emerald-50 text-emerald-900'
-	},
-	{
-		swatch: 'bg-amber-500',
-		chip: 'border-amber-200 bg-amber-50 text-amber-900'
-	},
-	{ swatch: 'bg-rose-500', chip: 'border-rose-200 bg-rose-50 text-rose-900' },
-	{ swatch: 'bg-teal-500', chip: 'border-teal-200 bg-teal-50 text-teal-900' }
+	{ swatch: 'bg-chart-1', chip: 'border-chart-1/30 bg-chart-1/10' },
+	{ swatch: 'bg-chart-2', chip: 'border-chart-2/30 bg-chart-2/10' },
+	{ swatch: 'bg-chart-3', chip: 'border-chart-3/30 bg-chart-3/10' },
+	{ swatch: 'bg-chart-4', chip: 'border-chart-4/30 bg-chart-4/10' },
+	{ swatch: 'bg-chart-5', chip: 'border-chart-5/30 bg-chart-5/10' }
 ] as const;
 
 const pad = (value: number) => String(value).padStart(2, '0');
