@@ -15,7 +15,6 @@ import {
 	canCancel,
 	formatLabels,
 	initialBookingActionState,
-	statusLabels,
 	toPragueDateKey
 } from '@/lib/bookings';
 import {
@@ -30,6 +29,7 @@ import { cancelBooking, confirmBooking } from '@/server/booking-actions';
 import type { MonthBooking } from '@/server/bookings';
 
 import { RescheduleForm } from './reschedule-form';
+import { StatusBadge } from './status-badge';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -223,9 +223,7 @@ export const BookingsCalendar = ({
 								</span>
 							)}
 						</div>
-						<span className="bg-muted rounded px-2 py-0.5 text-xs">
-							{statusLabels[selected.status]}
-						</span>
+						<StatusBadge status={selected.status} />
 					</div>
 					<dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
 						<div>

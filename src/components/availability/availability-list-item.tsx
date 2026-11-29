@@ -1,27 +1,17 @@
+import { StatusBadge } from '@/components/bookings';
 import {
 	formatDuration,
 	formatPriceCents,
 	formatPragueDate,
 	formatTimeRange
 } from '@/lib/availability';
+import { formatLabels } from '@/lib/bookings';
 import type {
 	AvailabilityBlockWithBookings,
 	BookedSession
 } from '@/server/availability';
 
 import { CancelBlockButton } from './cancel-block-button';
-
-const statusLabels: Record<BookedSession['status'], string> = {
-	pending: 'Pending',
-	confirmed: 'Confirmed',
-	completed: 'Completed',
-	cancelled: 'Cancelled'
-};
-
-const formatLabels: Record<BookedSession['format'], string> = {
-	in_person: 'In person',
-	online: 'Online'
-};
 
 const BookedSessionRow = ({ booking }: { booking: BookedSession }) => (
 	<li className="border-border bg-card rounded-md border p-3">
@@ -34,9 +24,7 @@ const BookedSessionRow = ({ booking }: { booking: BookedSession }) => (
 			<span className="font-medium">
 				{formatPriceCents(booking.priceCents)}
 			</span>
-			<span className="bg-muted rounded px-2 py-0.5 text-xs">
-				{statusLabels[booking.status]}
-			</span>
+			<StatusBadge status={booking.status} />
 			<span className="text-muted-foreground">
 				{formatLabels[booking.format]}
 			</span>
