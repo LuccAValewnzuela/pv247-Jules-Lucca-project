@@ -47,7 +47,7 @@ export const columns: ColumnDef<SessionType>[] = [
 	},
 	{
 		id: 'actions',
-		header: () => <span className="sr-only">Actions</span>,
+		header: '',
 		cell: ({ row }) => (
 			<div className="flex justify-end">
 				<SessionTypeActions sessionType={row.original} />

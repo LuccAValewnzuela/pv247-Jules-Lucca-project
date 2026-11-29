@@ -32,7 +32,6 @@ type BookingDetailsProps = {
 	isTherapist: boolean;
 };
 
-// mounted with key={booking.id}, so the local state resets for every booking
 export const BookingDetails = ({
 	booking,
 	isTherapist

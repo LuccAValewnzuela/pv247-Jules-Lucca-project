@@ -37,8 +37,7 @@ const BookingChip = ({ booking, isTherapist, onSelect }: BookingChipProps) => {
 			onClick={onSelect}
 			className={cn(
 				'hover:bg-muted flex w-full flex-col gap-0.5 rounded-md border px-1.5 py-1 text-left text-xs transition-colors',
-				color.chip,
-				booking.status === 'cancelled' && 'line-through opacity-60'
+				color.chip
 			)}
 		>
 			<span className="flex items-center gap-1">
@@ -96,7 +95,6 @@ export const BookingsCalendar = ({
 		});
 	}, [bookings]);
 
-	// for the mobile list: only the days of this month that have bookings
 	const daysWithBookings = days.filter(
 		day => day.inMonth && bookingsByDay.has(day.date)
 	);
@@ -153,7 +151,6 @@ export const BookingsCalendar = ({
 				</ul>
 			)}
 
-			{/* desktop: month grid */}
 			<div className="bg-border hidden grid-cols-7 gap-px overflow-hidden rounded-xl border sm:grid">
 				{WEEKDAYS.map(weekday => (
 					<div
@@ -195,7 +192,6 @@ export const BookingsCalendar = ({
 				))}
 			</div>
 
-			{/* mobile: list of days that have bookings */}
 			<div className="flex flex-col gap-4 sm:hidden">
 				{daysWithBookings.length === 0 ? (
 					<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">

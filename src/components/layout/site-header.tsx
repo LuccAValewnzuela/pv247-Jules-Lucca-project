@@ -1,57 +1,57 @@
-import { Leaf } from 'lucide-react';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { getSession } from '@/auth/session';
+import { LogoutButton } from '@/components/auth/logout-button';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 
 import { MobileNav } from './mobile-nav';
-import { getNavLinks } from './nav-config';
-import { NavLinks } from './nav-links';
-import { UserMenu } from './user-menu';
+import { type NavLink, NavLinks } from './nav-links';
 
-// reads the session, so it streams inside a Suspense boundary
+const clientLinks: NavLink[] = [
+	{ href: '/my-bookings', label: 'My bookings' },
+	{ href: '/book', label: 'Book a session' }
+];
+
+const therapistLinks: NavLink[] = [
+	{ href: '/dashboard', label: 'Dashboard' },
+	{ href: '/dashboard/bookings', label: 'Bookings' },
+	{ href: '/dashboard/availability', label: 'Availability' },
+	{ href: '/dashboard/session-types', label: 'Session types' }
+];
+
 const HeaderNav = async () => {
 	const session = await getSession();
-	const links = getNavLinks(session?.user.role);
+
+	if (!session) {
+		return (
+			<Button asChild size="sm" className="ml-auto">
+				<Link href="/login">Log in</Link>
+			</Button>
+		);
+	}
+
+	const links =
+		session.user.role === 'therapist' ? therapistLinks : clientLinks;
 
 	return (
 		<>
-			<NavLinks links={links} className="hidden md:flex" />
+			<NavLinks links={links} />
 			<div className="ml-auto flex items-center gap-2">
-				{session ? (
-					<UserMenu
-						name={session.user.name}
-						email={session.user.email}
-						image={session.user.image}
-					/>
-				) : (
-					<Button asChild size="sm" className="hidden md:inline-flex">
-						<Link href="/login">Log in</Link>
-					</Button>
-				)}
-				<MobileNav links={links} isLoggedIn={Boolean(session)} />
+				<LogoutButton />
+				<MobileNav links={links} />
 			</div>
 		</>
 	);
 };
 
-const HeaderNavSkeleton = () => (
-	<div className="ml-auto flex items-center gap-2">
-		<Skeleton className="hidden h-7 w-64 md:block" />
-		<Skeleton className="size-8 rounded-full" />
-	</div>
-);
-
 export const SiteHeader = () => (
-	<header className="bg-background/80 sticky top-0 z-40 border-b backdrop-blur">
+	<header className="border-b">
 		<div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
-			<Link href="/" className="flex items-center gap-2 font-semibold">
-				<Leaf className="text-primary size-5" />
+			<Link href="/" className="font-semibold">
 				Therapist Booking
 			</Link>
-			<Suspense fallback={<HeaderNavSkeleton />}>
+			<Suspense>
 				<HeaderNav />
 			</Suspense>
 		</div>

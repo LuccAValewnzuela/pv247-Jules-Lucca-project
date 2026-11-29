@@ -49,10 +49,7 @@ const TherapistBookings = ({
 	searchParams
 }: PageProps<'/dashboard/bookings'>) => (
 	<>
-		<PageHeader
-			title="Bookings"
-			description="All bookings of the month. Click one to confirm, reschedule or cancel it."
-		>
+		<PageHeader title="Bookings">
 			<Button asChild>
 				<Link href="/book">Create booking</Link>
 			</Button>

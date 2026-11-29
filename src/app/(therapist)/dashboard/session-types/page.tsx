@@ -20,10 +20,7 @@ const SessionTypesList = async () => {
 
 const SessionTypesPage = () => (
 	<>
-		<PageHeader
-			title="Session types"
-			description="What clients can book, with its duration and price."
-		>
+		<PageHeader title="Session types">
 			<Button asChild>
 				<Link href="/dashboard/session-types/new">New session type</Link>
 			</Button>

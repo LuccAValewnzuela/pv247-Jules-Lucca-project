@@ -2,7 +2,6 @@ import Link from 'next/link';
 
 import { Button } from '@/components/ui/button';
 
-// simple landing for now, the real home + pricing comes with #19
 const HomePage = () => (
 	<section className="flex flex-1 flex-col items-start justify-center gap-6 py-12">
 		<h1 className="max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">

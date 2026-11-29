@@ -44,10 +44,7 @@ const AvailabilityContent = async () => {
 
 const AvailabilityPage = () => (
 	<>
-		<PageHeader
-			title="Availability"
-			description="Time blocks in which clients can book a session."
-		/>
+		<PageHeader title="Availability" />
 		<Suspense fallback={<Loader />}>
 			<AvailabilityContent />
 		</Suspense>

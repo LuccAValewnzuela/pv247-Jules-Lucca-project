@@ -44,10 +44,7 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 
 const MyBookingsPage = ({ searchParams }: PageProps<'/my-bookings'>) => (
 	<>
-		<PageHeader
-			title="My bookings"
-			description="Click a booking to see its details or cancel it."
-		>
+		<PageHeader title="My bookings">
 			<Button asChild>
 				<Link href="/book">Book a session</Link>
 			</Button>

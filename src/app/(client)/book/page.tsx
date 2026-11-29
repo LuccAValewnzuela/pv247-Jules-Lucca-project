@@ -47,10 +47,7 @@ const BookingSection = async () => {
 
 const BookPage = () => (
 	<>
-		<PageHeader
-			title="Book a session"
-			description="Pick a session type, a day and a free time slot."
-		/>
+		<PageHeader title="Book a session" />
 		<Suspense fallback={<Loader />}>
 			<BookingSection />
 		</Suspense>

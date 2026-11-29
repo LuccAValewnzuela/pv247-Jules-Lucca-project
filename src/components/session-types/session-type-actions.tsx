@@ -30,13 +30,7 @@ export const SessionTypeActions = ({
 			formData.set('id', sessionType.id);
 
 			const { message } = await toggleSessionTypeActive({}, formData);
-			if (message) {
-				toast.error(message);
-				return;
-			}
-			toast.success(
-				`${sessionType.name} ${sessionType.isActive ? 'deactivated' : 'activated'}`
-			);
+			if (message) toast.error(message);
 		});
 
 	return (

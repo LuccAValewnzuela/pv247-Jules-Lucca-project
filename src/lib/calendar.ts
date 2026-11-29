@@ -19,7 +19,6 @@ const monthLabelFormatter = new Intl.DateTimeFormat('en-GB', {
 	year: 'numeric'
 });
 
-// based on the theme chart tokens so it follows light / dark mode
 const SESSION_TYPE_COLORS = [
 	{ swatch: 'bg-chart-1', chip: 'border-chart-1/30 bg-chart-1/10' },
 	{ swatch: 'bg-chart-2', chip: 'border-chart-2/30 bg-chart-2/10' },
