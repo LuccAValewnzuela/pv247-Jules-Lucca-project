@@ -5,6 +5,7 @@ import { getSession, safeCallbackUrl } from '@/auth/session';
 import { GoogleLoginButton } from '@/components/auth/google-login-button';
 import { LoginToast } from '@/components/auth/login-toast';
 import { LogoutButton } from '@/components/auth/logout-button';
+import { PageHeader } from '@/components/layout';
 import { Loader } from '@/components/ui/loader';
 
 export const metadata: Metadata = { title: 'Log in' };
@@ -43,12 +44,12 @@ const Login = async ({ searchParams }: LoginContentProps) => {
 };
 
 const LoginPage = ({ searchParams }: PageProps<'/login'>) => (
-	<main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
-		<h1 className="text-2xl font-semibold">Log in</h1>
+	<div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6">
+		<PageHeader title="Log in" />
 		<Suspense fallback={<Loader />}>
 			<Login searchParams={searchParams} />
 		</Suspense>
-	</main>
+	</div>
 );
 
 export default LoginPage;

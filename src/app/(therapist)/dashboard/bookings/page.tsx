@@ -1,12 +1,16 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { requireTherapist } from '@/auth/session';
 import { BookingsCalendar } from '@/components/bookings';
+import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { buildMonthGrid, parseMonthParam } from '@/lib/calendar';
 import { getBookingsForMonth } from '@/server/bookings';
+
+export const metadata: Metadata = { title: 'Bookings' };
 
 type TherapistBookingCalendarProps = Pick<
 	PageProps<'/dashboard/bookings'>,
@@ -44,17 +48,19 @@ const TherapistBookingCalendar = async ({
 const TherapistBookings = ({
 	searchParams
 }: PageProps<'/dashboard/bookings'>) => (
-	<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
-		<div className="flex flex-wrap items-center justify-between gap-3">
-			<h1 className="text-2xl font-semibold">Bookings</h1>
+	<>
+		<PageHeader
+			title="Bookings"
+			description="All bookings of the month. Click one to confirm, reschedule or cancel it."
+		>
 			<Button asChild>
 				<Link href="/book">Create booking</Link>
 			</Button>
-		</div>
+		</PageHeader>
 		<Suspense fallback={<Loader />}>
 			<TherapistBookingCalendar searchParams={searchParams} />
 		</Suspense>
-	</main>
+	</>
 );
 
 export default TherapistBookings;

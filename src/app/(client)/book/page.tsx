@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 
 import { isTherapist, requireUser } from '@/auth/session';
 import { BookingForm } from '@/components/bookings';
+import { PageHeader } from '@/components/layout';
 import { Loader } from '@/components/ui/loader';
 import { toSlotOptions } from '@/lib/bookings';
 import { getActiveSessionTypes, getBookableSlots } from '@/server/bookings';
@@ -40,12 +41,15 @@ const BookingSection = async () => {
 };
 
 const BookPage = () => (
-	<main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-6">
-		<h1 className="text-2xl font-semibold">Create a new booking</h1>
+	<>
+		<PageHeader
+			title="Book a session"
+			description="Pick a session type, a day and a free time slot."
+		/>
 		<Suspense fallback={<Loader />}>
 			<BookingSection />
 		</Suspense>
-	</main>
+	</>
 );
 
 export default BookPage;
