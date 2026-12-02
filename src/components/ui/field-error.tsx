@@ -9,7 +9,7 @@ export const FieldError = ({ id, messages }: FieldErrorProps) => {
 	if (!messages?.length) return null;
 
 	return (
-		<p id={id} className="mt-1 text-sm text-red-600">
+		<p id={id} className="text-destructive text-sm">
 			{messages[0]}
 		</p>
 	);
@@ -27,7 +27,7 @@ export const FormAlert = ({ message, className }: FormAlertProps) => {
 		<p
 			role="alert"
 			aria-live="polite"
-			className={cn('text-sm text-red-600', className)}
+			className={cn('text-destructive text-sm', className)}
 		>
 			{message}
 		</p>

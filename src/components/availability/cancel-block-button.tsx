@@ -37,7 +37,7 @@ export const CancelBlockButton = ({ blockId }: CancelBlockButtonProps) => {
 	return (
 		<form action={formAction} className="flex flex-col items-end gap-2">
 			<Input type="hidden" name="id" value={blockId} />
-			<p className="max-w-48 text-right text-xs text-gray-500">
+			<p className="text-muted-foreground max-w-48 text-right text-xs">
 				This removes the block and its bookings.
 			</p>
 			<Button type="submit" variant="destructive" disabled={pending}>

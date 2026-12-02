@@ -5,6 +5,14 @@ import { getSession, safeCallbackUrl } from '@/auth/session';
 import { GoogleLoginButton } from '@/components/auth/google-login-button';
 import { LoginToast } from '@/components/auth/login-toast';
 import { LogoutButton } from '@/components/auth/logout-button';
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle
+} from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 
 export const metadata: Metadata = { title: 'Log in' };
@@ -29,26 +37,42 @@ const Login = async ({ searchParams }: LoginContentProps) => {
 							message="Your account doesn't have access to this page."
 						/>
 					)}
-					<p>
-						Logged in as <strong>{session.user.email}</strong> (
-						{session.user.role}).
-					</p>
-					<LogoutButton />
+					<CardHeader>
+						<CardTitle>You are logged in</CardTitle>
+						<CardDescription>
+							As <strong>{session.user.email}</strong> ({session.user.role}).
+						</CardDescription>
+					</CardHeader>
+					<CardFooter>
+						<LogoutButton />
+					</CardFooter>
 				</>
 			) : (
-				<GoogleLoginButton callbackUrl={safeCallbackUrl(callbackUrl)} />
+				<>
+					<CardHeader>
+						<CardTitle>Welcome</CardTitle>
+						<CardDescription>
+							Log in to book a session and manage your bookings.
+						</CardDescription>
+					</CardHeader>
+					<CardContent>
+						<GoogleLoginButton callbackUrl={safeCallbackUrl(callbackUrl)} />
+					</CardContent>
+				</>
 			)}
 		</>
 	);
 };
 
 const LoginPage = ({ searchParams }: PageProps<'/login'>) => (
-	<main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
-		<h1 className="text-2xl font-semibold">Log in</h1>
-		<Suspense fallback={<Loader />}>
-			<Login searchParams={searchParams} />
-		</Suspense>
-	</main>
+	<div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center">
+		<h1 className="sr-only">Log in</h1>
+		<Card>
+			<Suspense fallback={<Loader />}>
+				<Login searchParams={searchParams} />
+			</Suspense>
+		</Card>
+	</div>
 );
 
 export default LoginPage;

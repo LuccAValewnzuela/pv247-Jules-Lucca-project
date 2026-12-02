@@ -15,6 +15,7 @@ export const GoogleLoginButton = ({ callbackUrl }: GoogleLoginButtonProps) => {
 		<Button
 			type="button"
 			variant="outline"
+			className="w-full"
 			disabled={isPending}
 			onClick={() =>
 				startTransition(async () => {

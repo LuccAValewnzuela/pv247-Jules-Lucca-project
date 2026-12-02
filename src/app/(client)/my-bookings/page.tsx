@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 
 import { isTherapist, requireUser } from '@/auth/session';
 import { BookingsCalendar } from '@/components/bookings';
+import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { buildMonthGrid, parseMonthParam } from '@/lib/calendar';
@@ -24,7 +25,7 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 
 	if (!bookings) {
 		return (
-			<p className="rounded-lg border border-gray-200 p-6 text-sm text-gray-500">
+			<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-sm">
 				No client profile is linked to this account.
 			</p>
 		);
@@ -42,17 +43,16 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 };
 
 const MyBookingsPage = ({ searchParams }: PageProps<'/my-bookings'>) => (
-	<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
-		<div className="flex flex-wrap items-center justify-between gap-3">
-			<h1 className="text-2xl font-semibold">My bookings</h1>
+	<>
+		<PageHeader title="My bookings">
 			<Button asChild>
 				<Link href="/book">Book a session</Link>
 			</Button>
-		</div>
+		</PageHeader>
 		<Suspense fallback={<Loader />}>
 			<MyBookings searchParams={searchParams} />
 		</Suspense>
-	</main>
+	</>
 );
 
 export default MyBookingsPage;

@@ -1,0 +1,59 @@
+import Link from 'next/link';
+import { Suspense } from 'react';
+
+import { getSession } from '@/auth/session';
+import { LogoutButton } from '@/components/auth/logout-button';
+import { Button } from '@/components/ui/button';
+
+import { MobileNav } from './mobile-nav';
+import { type NavLink, NavLinks } from './nav-links';
+
+const clientLinks: NavLink[] = [
+	{ href: '/my-bookings', label: 'My bookings' },
+	{ href: '/book', label: 'Book a session' }
+];
+
+const therapistLinks: NavLink[] = [
+	{ href: '/dashboard', label: 'Dashboard' },
+	{ href: '/dashboard/bookings', label: 'Bookings' },
+	{ href: '/dashboard/availability', label: 'Availability' },
+	{ href: '/dashboard/session-types', label: 'Session types' }
+];
+
+const HeaderNav = async () => {
+	const session = await getSession();
+
+	if (!session) {
+		return (
+			<Button asChild size="sm" className="ml-auto">
+				<Link href="/login">Log in</Link>
+			</Button>
+		);
+	}
+
+	const links =
+		session.user.role === 'therapist' ? therapistLinks : clientLinks;
+
+	return (
+		<>
+			<NavLinks links={links} />
+			<div className="ml-auto flex items-center gap-2">
+				<LogoutButton />
+				<MobileNav links={links} />
+			</div>
+		</>
+	);
+};
+
+export const SiteHeader = () => (
+	<header className="border-b">
+		<div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
+			<Link href="/" className="font-semibold">
+				Therapist Booking
+			</Link>
+			<Suspense>
+				<HeaderNav />
+			</Suspense>
+		</div>
+	</header>
+);

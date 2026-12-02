@@ -3,6 +3,8 @@ import { Suspense } from 'react';
 
 import { isTherapist, requireUser } from '@/auth/session';
 import { BookingForm } from '@/components/bookings';
+import { PageHeader } from '@/components/layout';
+import { Card, CardContent } from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 import { toSlotOptions } from '@/lib/bookings';
 import { getActiveSessionTypes, getBookableSlots } from '@/server/bookings';
@@ -19,7 +21,7 @@ const BookingSection = async () => {
 	]);
 	if (sessionTypes.length === 0) {
 		return (
-			<p className="rounded-lg border border-gray-200 p-6 text-sm text-gray-500">
+			<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-sm">
 				No session types are currently available.
 			</p>
 		);
@@ -29,23 +31,27 @@ const BookingSection = async () => {
 	const result = await getBookableSlots(defaultSessionTypeId);
 
 	return (
-		<BookingForm
-			sessionTypes={sessionTypes}
-			initialSlots={toSlotOptions(result?.slots ?? [])}
-			defaultSessionTypeId={defaultSessionTypeId}
-			isTherapist={therapist}
-			clients={clients}
-		/>
+		<Card className="max-w-2xl">
+			<CardContent>
+				<BookingForm
+					sessionTypes={sessionTypes}
+					initialSlots={toSlotOptions(result?.slots ?? [])}
+					defaultSessionTypeId={defaultSessionTypeId}
+					isTherapist={therapist}
+					clients={clients}
+				/>
+			</CardContent>
+		</Card>
 	);
 };
 
 const BookPage = () => (
-	<main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-6">
-		<h1 className="text-2xl font-semibold">Create a new booking</h1>
+	<>
+		<PageHeader title="Book a session" />
 		<Suspense fallback={<Loader />}>
 			<BookingSection />
 		</Suspense>
-	</main>
+	</>
 );
 
 export default BookPage;

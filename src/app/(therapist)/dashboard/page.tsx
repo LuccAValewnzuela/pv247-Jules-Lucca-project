@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 
 import { requireTherapist } from '@/auth/session';
+import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 
@@ -30,12 +31,12 @@ const Dashboard = async () => {
 };
 
 const DashboardPage = () => (
-	<main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-6">
-		<h1 className="text-2xl font-semibold">Dashboard</h1>
+	<>
+		<PageHeader title="Dashboard" />
 		<Suspense fallback={<Loader />}>
 			<Dashboard />
 		</Suspense>
-	</main>
+	</>
 );
 
 export default DashboardPage;

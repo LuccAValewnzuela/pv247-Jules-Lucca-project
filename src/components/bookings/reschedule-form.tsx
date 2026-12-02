@@ -3,9 +3,13 @@
 import { useActionState, useEffect, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
+import {
+	NativeSelect,
+	NativeSelectOption
+} from '@/components/ui/native-select';
 import {
 	initialBookingActionState,
 	toPragueDateKey,
@@ -71,16 +75,14 @@ export const RescheduleForm = ({ booking, onClose }: RescheduleFormProps) => {
 	return (
 		<form
 			action={formAction}
-			className="mt-4 flex flex-col gap-3 rounded-md border border-gray-200 p-3"
+			className="flex flex-col gap-3 rounded-lg border p-3"
 		>
 			<input type="hidden" name="bookingId" value={booking.id} />
 
 			<p className="text-sm font-medium">Reschedule booking</p>
 
-			<div>
-				<label htmlFor="reschedule-day" className="text-sm font-medium">
-					Day
-				</label>
+			<Field>
+				<FieldLabel htmlFor="reschedule-day">Day</FieldLabel>
 				<Input
 					id="reschedule-day"
 					type="date"
@@ -94,13 +96,11 @@ export const RescheduleForm = ({ booking, onClose }: RescheduleFormProps) => {
 					disabled={pending || loading || slots.length === 0}
 					required
 				/>
-			</div>
+			</Field>
 
-			<div>
-				<label htmlFor="reschedule-startsAt" className="text-sm font-medium">
-					Time
-				</label>
-				<Select
+			<Field data-invalid={startsAtError}>
+				<FieldLabel htmlFor="reschedule-startsAt">Time</FieldLabel>
+				<NativeSelect
 					id="reschedule-startsAt"
 					name="startsAt"
 					value={selectedSlot}
@@ -112,30 +112,30 @@ export const RescheduleForm = ({ booking, onClose }: RescheduleFormProps) => {
 						startsAtError ? 'reschedule-startsAt-error' : undefined
 					}
 				>
-					<option value="">
+					<NativeSelectOption value="">
 						{loading ? 'Loading times...' : 'Choose a time'}
-					</option>
+					</NativeSelectOption>
 					{slotsForDay.map(slot => (
-						<option key={slot.value} value={slot.value}>
+						<NativeSelectOption key={slot.value} value={slot.value}>
 							{slot.label}
-						</option>
+						</NativeSelectOption>
 					))}
-				</Select>
+				</NativeSelect>
 				<FieldError
 					id={startsAtError ? 'reschedule-startsAt-error' : undefined}
 					messages={state.errors?.startsAt}
 				/>
 				{!loading && slots.length === 0 && (
-					<p className="mt-1 text-sm text-gray-500">
+					<p className="text-muted-foreground text-sm">
 						No slots available for this session type.
 					</p>
 				)}
 				{!loading && slots.length > 0 && slotsForDay.length === 0 && (
-					<p className="mt-1 text-sm text-gray-500">
+					<p className="text-muted-foreground text-sm">
 						No times available on this day.
 					</p>
 				)}
-			</div>
+			</Field>
 
 			<FormAlert message={loadError} />
 			<FormAlert message={state.message} />

@@ -9,9 +9,19 @@ import {
 } from 'react';
 
 import { Button } from '@/components/ui/button';
+import {
+	Field,
+	FieldLabel,
+	FieldLegend,
+	FieldSet
+} from '@/components/ui/field';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
 import { Input } from '@/components/ui/input';
-import { Select } from '@/components/ui/select';
+import {
+	NativeSelect,
+	NativeSelectOption
+} from '@/components/ui/native-select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Textarea } from '@/components/ui/textarea';
 import { formatPriceCents } from '@/lib/availability';
 import {
@@ -99,14 +109,12 @@ export const BookingForm = ({
 	const notesError = Boolean(state.errors?.notes?.length);
 
 	return (
-		<form action={formAction} className="flex max-w-xl flex-col gap-5">
+		<form action={formAction} className="flex flex-col gap-5">
 			{isTherapist && (
 				<>
-					<div>
-						<label htmlFor="client" className="font-medium">
-							Client
-						</label>
-						<Select
+					<Field data-invalid={clientIdError}>
+						<FieldLabel htmlFor="client">Client</FieldLabel>
+						<NativeSelect
 							id="client"
 							value={clientId}
 							onChange={event => setClientId(event.target.value)}
@@ -116,12 +124,12 @@ export const BookingForm = ({
 							aria-describedby={clientIdError ? 'client-error' : undefined}
 						>
 							{clients.map(client => (
-								<option key={client.id} value={client.id}>
+								<NativeSelectOption key={client.id} value={client.id}>
 									{client.name} · {client.email}
-								</option>
+								</NativeSelectOption>
 							))}
-							<option value="new">New client</option>
-						</Select>
+							<NativeSelectOption value="new">New client</NativeSelectOption>
+						</NativeSelect>
 						{clientId !== 'new' && (
 							<input type="hidden" name="clientId" value={clientId} />
 						)}
@@ -129,14 +137,12 @@ export const BookingForm = ({
 							id={clientIdError ? 'client-error' : undefined}
 							messages={state.errors?.clientId}
 						/>
-					</div>
+					</Field>
 
 					{clientId === 'new' && (
 						<>
-							<div>
-								<label htmlFor="clientName" className="font-medium">
-									Client name
-								</label>
+							<Field data-invalid={clientNameError}>
+								<FieldLabel htmlFor="clientName">Client name</FieldLabel>
 								<Input
 									id="clientName"
 									name="clientName"
@@ -152,12 +158,10 @@ export const BookingForm = ({
 									id={clientNameError ? 'clientName-error' : undefined}
 									messages={state.errors?.clientName}
 								/>
-							</div>
+							</Field>
 
-							<div>
-								<label htmlFor="clientEmail" className="font-medium">
-									Client email
-								</label>
+							<Field data-invalid={clientEmailError}>
+								<FieldLabel htmlFor="clientEmail">Client email</FieldLabel>
 								<Input
 									id="clientEmail"
 									name="clientEmail"
@@ -174,12 +178,10 @@ export const BookingForm = ({
 									id={clientEmailError ? 'clientEmail-error' : undefined}
 									messages={state.errors?.clientEmail}
 								/>
-							</div>
+							</Field>
 
-							<div>
-								<label htmlFor="clientPhone" className="font-medium">
-									Phone (optional)
-								</label>
+							<Field data-invalid={clientPhoneError}>
+								<FieldLabel htmlFor="clientPhone">Phone (optional)</FieldLabel>
 								<Input
 									id="clientPhone"
 									name="clientPhone"
@@ -195,17 +197,15 @@ export const BookingForm = ({
 									id={clientPhoneError ? 'clientPhone-error' : undefined}
 									messages={state.errors?.clientPhone}
 								/>
-							</div>
+							</Field>
 						</>
 					)}
 				</>
 			)}
 
-			<div>
-				<label htmlFor="sessionTypeId" className="font-medium">
-					Session type
-				</label>
-				<Select
+			<Field>
+				<FieldLabel htmlFor="sessionTypeId">Session type</FieldLabel>
+				<NativeSelect
 					id="sessionTypeId"
 					name="sessionTypeId"
 					value={sessionTypeId}
@@ -214,92 +214,88 @@ export const BookingForm = ({
 					required
 				>
 					{sessionTypes.map(sessionType => (
-						<option key={sessionType.id} value={sessionType.id}>
+						<NativeSelectOption key={sessionType.id} value={sessionType.id}>
 							{sessionType.name} · {formatPriceCents(sessionType.priceCents)} ·{' '}
 							{sessionType.durationMinutes} min
-						</option>
+						</NativeSelectOption>
 					))}
-				</Select>
+				</NativeSelect>
+			</Field>
+
+			<div className="grid gap-5 sm:grid-cols-2">
+				<Field>
+					<FieldLabel htmlFor="day">Day</FieldLabel>
+					<Input
+						id="day"
+						type="date"
+						value={selectedDay}
+						min={slots[0]?.date}
+						max={slots[slots.length - 1]?.date}
+						onChange={event => handleDayChange(event.target.value)}
+						disabled={pending || slotsLoading || slots.length === 0}
+						required
+					/>
+				</Field>
+
+				<Field data-invalid={startsAtError}>
+					<FieldLabel htmlFor="startsAt">Time</FieldLabel>
+					<NativeSelect
+						id="startsAt"
+						name="startsAt"
+						value={selectedSlot}
+						onChange={event => setSelectedSlot(event.target.value)}
+						disabled={pending || slotsLoading || slotsForDay.length === 0}
+						required
+						aria-invalid={startsAtError}
+						aria-describedby={startsAtError ? 'startsAt-error' : undefined}
+					>
+						<NativeSelectOption value="">
+							{slotsLoading ? 'Loading times...' : 'Choose a time'}
+						</NativeSelectOption>
+						{slotsForDay.map(slot => (
+							<NativeSelectOption key={slot.value} value={slot.value}>
+								{slot.label}
+							</NativeSelectOption>
+						))}
+					</NativeSelect>
+					<FieldError
+						id={startsAtError ? 'startsAt-error' : undefined}
+						messages={state.errors?.startsAt}
+					/>
+					{!slotsLoading && slots.length === 0 && (
+						<p className="text-muted-foreground text-sm">
+							No slots available for this session type.
+						</p>
+					)}
+					{!slotsLoading && slots.length > 0 && slotsForDay.length === 0 && (
+						<p className="text-muted-foreground text-sm">
+							No times available on this day.
+						</p>
+					)}
+				</Field>
 			</div>
 
-			<div>
-				<label htmlFor="day" className="font-medium">
-					Day
-				</label>
-				<Input
-					id="day"
-					type="date"
-					value={selectedDay}
-					min={slots[0]?.date}
-					max={slots[slots.length - 1]?.date}
-					onChange={event => handleDayChange(event.target.value)}
-					disabled={pending || slotsLoading || slots.length === 0}
-					required
-				/>
-			</div>
-
-			<div>
-				<label htmlFor="startsAt" className="font-medium">
-					Time
-				</label>
-				<Select
-					id="startsAt"
-					name="startsAt"
-					value={selectedSlot}
-					onChange={event => setSelectedSlot(event.target.value)}
-					disabled={pending || slotsLoading || slotsForDay.length === 0}
-					required
-					aria-invalid={startsAtError}
-					aria-describedby={startsAtError ? 'startsAt-error' : undefined}
+			<FieldSet disabled={pending}>
+				<FieldLegend variant="label">Format</FieldLegend>
+				<RadioGroup
+					name="format"
+					value={format}
+					onValueChange={value => setFormat(value as BookingFormat)}
+					className="flex flex-wrap gap-6"
 				>
-					<option value="">
-						{slotsLoading ? 'Loading times...' : 'Choose a time'}
-					</option>
-					{slotsForDay.map(slot => (
-						<option key={slot.value} value={slot.value}>
-							{slot.label}
-						</option>
-					))}
-				</Select>
-				<FieldError
-					id={startsAtError ? 'startsAt-error' : undefined}
-					messages={state.errors?.startsAt}
-				/>
-				{!slotsLoading && slots.length === 0 && (
-					<p className="mt-1 text-sm text-gray-500">
-						No slots available for this session type.
-					</p>
-				)}
-				{!slotsLoading && slots.length > 0 && slotsForDay.length === 0 && (
-					<p className="mt-1 text-sm text-gray-500">
-						No times available on this day.
-					</p>
-				)}
-			</div>
-
-			<fieldset disabled={pending}>
-				<legend className="font-medium">Format</legend>
-				<div className="mt-2 flex flex-wrap gap-5">
 					{(Object.keys(formatLabels) as BookingFormat[]).map(value => (
-						<label key={value} className="flex items-center gap-2 text-sm">
-							<input
-								type="radio"
-								name="format"
-								value={value}
-								checked={format === value}
-								onChange={() => setFormat(value)}
-								className="size-4"
-							/>
-							{formatLabels[value]}
-						</label>
+						<Field key={value} orientation="horizontal" className="w-auto">
+							<RadioGroupItem value={value} id={`format-${value}`} />
+							<FieldLabel htmlFor={`format-${value}`} className="font-normal">
+								{formatLabels[value]}
+							</FieldLabel>
+						</Field>
 					))}
-				</div>
-			</fieldset>
+				</RadioGroup>
+			</FieldSet>
 
-			<div>
-				<label htmlFor="notes" className="font-medium">
-					Note (optional)
-				</label>
+			<Field data-invalid={notesError}>
+				<FieldLabel htmlFor="notes">Note (optional)</FieldLabel>
 				<Textarea
 					id="notes"
 					name="notes"
@@ -312,11 +308,15 @@ export const BookingForm = ({
 					id={notesError ? 'notes-error' : undefined}
 					messages={state.errors?.notes}
 				/>
-			</div>
+			</Field>
 
 			<FormAlert message={state.message} />
 
-			<Button type="submit" disabled={pending || slotsLoading || !selectedSlot}>
+			<Button
+				type="submit"
+				disabled={pending || slotsLoading || !selectedSlot}
+				className="self-end"
+			>
 				{pending
 					? 'Creating...'
 					: isTherapist

@@ -3,6 +3,14 @@ import { Suspense } from 'react';
 
 import { requireTherapist } from '@/auth/session';
 import { AvailabilityForm, AvailabilityList } from '@/components/availability';
+import { PageHeader } from '@/components/layout';
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle
+} from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 import { getUpcomingAvailabilityBlocks } from '@/server/availability';
 
@@ -14,10 +22,17 @@ const AvailabilityContent = async () => {
 
 	return (
 		<div className="flex flex-col gap-8">
-			<section className="flex flex-col gap-4">
-				<h2 className="text-lg font-semibold">Add a block</h2>
-				<AvailabilityForm />
-			</section>
+			<Card className="max-w-2xl">
+				<CardHeader>
+					<CardTitle>Add a block</CardTitle>
+					<CardDescription>
+						Clients can book sessions inside this time range.
+					</CardDescription>
+				</CardHeader>
+				<CardContent>
+					<AvailabilityForm />
+				</CardContent>
+			</Card>
 
 			<section className="flex flex-col gap-4">
 				<h2 className="text-lg font-semibold">Upcoming blocks</h2>
@@ -28,12 +43,12 @@ const AvailabilityContent = async () => {
 };
 
 const AvailabilityPage = () => (
-	<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
-		<h1 className="text-2xl font-semibold">Availability</h1>
+	<>
+		<PageHeader title="Availability" />
 		<Suspense fallback={<Loader />}>
 			<AvailabilityContent />
 		</Suspense>
-	</main>
+	</>
 );
 
 export default AvailabilityPage;

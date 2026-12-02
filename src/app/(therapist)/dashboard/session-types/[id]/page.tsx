@@ -3,11 +3,13 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { requireTherapist } from '@/auth/session';
+import { PageHeader } from '@/components/layout';
 import { SessionTypeForm } from '@/components/session-types';
+import { Card, CardContent } from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 import { getSessionTypeById } from '@/server/session-types';
 
-export const metadata: Metadata = { title: 'Update session type' };
+export const metadata: Metadata = { title: 'Edit session type' };
 
 type UpdateSessionTypeProps = Pick<
 	PageProps<'/dashboard/session-types/[id]'>,
@@ -22,18 +24,24 @@ const UpdateSessionType = async ({ params }: UpdateSessionTypeProps) => {
 
 	if (!sessionType) notFound();
 
-	return <SessionTypeForm sessionType={sessionType} />;
+	return (
+		<Card className="max-w-xl">
+			<CardContent>
+				<SessionTypeForm sessionType={sessionType} />
+			</CardContent>
+		</Card>
+	);
 };
 
 const UpdateSessionTypePage = ({
 	params
 }: PageProps<'/dashboard/session-types/[id]'>) => (
-	<main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 p-6">
-		<h1 className="text-2xl font-semibold">Update session type</h1>
+	<>
+		<PageHeader title="Edit session type" />
 		<Suspense fallback={<Loader />}>
 			<UpdateSessionType params={params} />
 		</Suspense>
-	</main>
+	</>
 );
 
 export default UpdateSessionTypePage;
