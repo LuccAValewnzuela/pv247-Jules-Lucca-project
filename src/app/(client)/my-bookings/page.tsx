@@ -25,7 +25,6 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 	const bookings = await getBookingsForMonth(month, session.user.id);
 	const bankSettings = await getBankSettings();
 
-
 	if (!bookings) {
 		return (
 			<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-sm">
@@ -41,7 +40,7 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 			bookings={bookings}
 			todayMonthKey={parseMonthParam(undefined).key}
 			isTherapist={false}
-			bankIban={bankSettings.iban ?? undefined}
+			bankIban={bankSettings?.iban}
 		/>
 	);
 };

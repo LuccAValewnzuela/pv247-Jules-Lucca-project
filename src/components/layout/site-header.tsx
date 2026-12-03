@@ -18,7 +18,7 @@ const therapistLinks: NavLink[] = [
 	{ href: '/dashboard/bookings', label: 'Bookings' },
 	{ href: '/dashboard/availability', label: 'Availability' },
 	{ href: '/dashboard/session-types', label: 'Session types' },
-	{ href: '/dashboard/settings', label: 'Bank settings' },
+	{ href: '/dashboard/settings', label: 'Bank settings' }
 ];
 
 const HeaderNav = async () => {
