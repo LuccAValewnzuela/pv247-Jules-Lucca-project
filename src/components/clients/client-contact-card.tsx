@@ -1,10 +1,10 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatPragueDate } from '@/lib/availability';
-import type { ClientWithBookings } from '@/server/clients';
+import type { ClientDetail } from '@/server/clients';
 
 type ClientContactCardProps = {
-	client: ClientWithBookings;
+	client: ClientDetail;
 };
 
 export const ClientContactCard = ({ client }: ClientContactCardProps) => (

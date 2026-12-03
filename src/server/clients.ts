@@ -2,7 +2,7 @@ import 'server-only';
 import { and, asc, count, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { bookings, clients } from '@/db/schema';
+import { bookings, clientNotes, clients } from '@/db/schema';
 
 type NewAccount = { id: string; name: string; email: string };
 
@@ -31,19 +31,22 @@ export type ClientListItem = Awaited<
 	ReturnType<typeof getClientsWithBookingCount>
 >[number];
 
-export const getClientWithBookings = async (id: string) =>
+export const getClientDetail = async (id: string) =>
 	db.query.clients.findFirst({
 		where: eq(clients.id, id),
 		with: {
 			bookings: {
 				orderBy: [desc(bookings.startsAt)],
 				with: { sessionType: true }
+			},
+			notes: {
+				orderBy: [desc(clientNotes.noteDate), desc(clientNotes.createdAt)]
 			}
 		}
 	});
 
-export type ClientWithBookings = NonNullable<
-	Awaited<ReturnType<typeof getClientWithBookings>>
+export type ClientDetail = NonNullable<
+	Awaited<ReturnType<typeof getClientDetail>>
 >;
 
 export const linkOrCreateClient = async ({ id, name, email }: NewAccount) => {

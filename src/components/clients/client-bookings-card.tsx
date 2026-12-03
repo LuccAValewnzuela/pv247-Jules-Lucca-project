@@ -10,10 +10,10 @@ import {
 } from '@/components/ui/table';
 import { formatPragueDateTime, formatPriceCents } from '@/lib/availability';
 import { formatLabels } from '@/lib/bookings';
-import type { ClientWithBookings } from '@/server/clients';
+import type { ClientDetail } from '@/server/clients';
 
 type ClientBookingsCardProps = {
-	bookings: ClientWithBookings['bookings'];
+	bookings: ClientDetail['bookings'];
 };
 
 export const ClientBookingsCard = ({ bookings }: ClientBookingsCardProps) => (

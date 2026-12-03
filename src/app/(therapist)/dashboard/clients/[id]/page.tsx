@@ -4,11 +4,16 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { requireTherapist } from '@/auth/session';
-import { ClientBookingsCard, ClientContactCard } from '@/components/clients';
+import {
+	ClientBookingsCard,
+	ClientContactCard,
+	ClientNotesCard
+} from '@/components/clients';
 import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
-import { getClientWithBookings } from '@/server/clients';
+import { toPragueDateKey } from '@/lib/bookings';
+import { getClientDetail } from '@/server/clients';
 
 export const metadata: Metadata = { title: 'Client' };
 
@@ -18,7 +23,7 @@ const ClientDetail = async ({ params }: ClientDetailProps) => {
 	await requireTherapist('/dashboard/clients');
 
 	const { id } = await params;
-	const client = await getClientWithBookings(id);
+	const client = await getClientDetail(id);
 
 	if (!client) notFound();
 
@@ -31,6 +36,11 @@ const ClientDetail = async ({ params }: ClientDetailProps) => {
 			</PageHeader>
 			<ClientContactCard client={client} />
 			<ClientBookingsCard bookings={client.bookings} />
+			<ClientNotesCard
+				clientId={client.id}
+				notes={client.notes}
+				today={toPragueDateKey(new Date())}
+			/>
 		</>
 	);
 };
