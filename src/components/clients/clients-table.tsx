@@ -68,13 +68,19 @@ export const ClientsTable = ({ clients }: ClientsTableProps) => {
 					<NativeSelectOption value="none">Without account</NativeSelectOption>
 				</NativeSelect>
 			</div>
-			<div className="rounded-lg border">
-				<Table>
+			<div className="overflow-hidden rounded-lg border">
+				<Table
+					className="table-fixed"
+					style={{ minWidth: table.getTotalSize() }}
+				>
 					<TableHeader>
 						{table.getHeaderGroups().map(headerGroup => (
 							<TableRow key={headerGroup.id}>
 								{headerGroup.headers.map(header => (
-									<TableHead key={header.id}>
+									<TableHead
+										key={header.id}
+										style={{ width: header.getSize() }}
+									>
 										{flexRender(
 											header.column.columnDef.header,
 											header.getContext()
@@ -100,7 +106,7 @@ export const ClientsTable = ({ clients }: ClientsTableProps) => {
 							rows.map(row => (
 								<TableRow key={row.id} className="relative">
 									{row.getVisibleCells().map(cell => (
-										<TableCell key={cell.id}>
+										<TableCell key={cell.id} className="truncate">
 											{flexRender(
 												cell.column.columnDef.cell,
 												cell.getContext()

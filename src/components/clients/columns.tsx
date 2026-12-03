@@ -9,6 +9,7 @@ export type AccountFilter = 'account' | 'none';
 export const columns: ColumnDef<ClientListItem>[] = [
 	{
 		accessorKey: 'name',
+		size: 200,
 		header: 'Name',
 		cell: ({ row }) => (
 			<Link
@@ -21,15 +22,18 @@ export const columns: ColumnDef<ClientListItem>[] = [
 	},
 	{
 		accessorKey: 'email',
+		size: 260,
 		header: 'Email'
 	},
 	{
 		accessorKey: 'phone',
+		size: 150,
 		header: 'Phone',
 		cell: ({ getValue }) => getValue<string | null>() ?? '—'
 	},
 	{
 		accessorKey: 'userId',
+		size: 130,
 		header: 'Account',
 		enableGlobalFilter: false,
 		filterFn: (row, columnId, value: AccountFilter) =>
@@ -47,6 +51,7 @@ export const columns: ColumnDef<ClientListItem>[] = [
 	},
 	{
 		accessorKey: 'bookingCount',
+		size: 100,
 		header: 'Bookings',
 		enableGlobalFilter: false
 	}

@@ -25,21 +25,23 @@ export const ClientBookingsCard = ({ bookings }: ClientBookingsCardProps) => (
 			{bookings.length === 0 ? (
 				<p className="text-muted-foreground text-sm">No bookings yet.</p>
 			) : (
-				<Table>
+				<Table className="min-w-[640px] table-fixed">
 					<TableHeader>
 						<TableRow>
-							<TableHead>Date</TableHead>
-							<TableHead>Session type</TableHead>
-							<TableHead>Format</TableHead>
-							<TableHead>Price</TableHead>
-							<TableHead>Status</TableHead>
+							<TableHead className="w-[30%]">Date</TableHead>
+							<TableHead className="w-[26%]">Session type</TableHead>
+							<TableHead className="w-[14%]">Format</TableHead>
+							<TableHead className="w-[12%]">Price</TableHead>
+							<TableHead className="w-[18%]">Status</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
 						{bookings.map(booking => (
 							<TableRow key={booking.id}>
 								<TableCell>{formatPragueDateTime(booking.startsAt)}</TableCell>
-								<TableCell>{booking.sessionType.name}</TableCell>
+								<TableCell className="truncate">
+									{booking.sessionType.name}
+								</TableCell>
 								<TableCell>{formatLabels[booking.format]}</TableCell>
 								<TableCell>{formatPriceCents(booking.priceCents)}</TableCell>
 								<TableCell>
