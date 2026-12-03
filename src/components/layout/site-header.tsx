@@ -16,6 +16,7 @@ const clientLinks: NavLink[] = [
 const therapistLinks: NavLink[] = [
 	{ href: '/dashboard', label: 'Dashboard' },
 	{ href: '/dashboard/bookings', label: 'Bookings' },
+	{ href: '/dashboard/clients', label: 'Clients' },
 	{ href: '/dashboard/availability', label: 'Availability' },
 	{ href: '/dashboard/session-types', label: 'Session types' }
 ];

@@ -1,8 +1,8 @@
 import 'server-only';
-import { and, asc, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, eq, isNull, sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
-import { clients } from '@/db/schema';
+import { bookings, clients } from '@/db/schema';
 
 type NewAccount = { id: string; name: string; email: string };
 
@@ -11,6 +11,25 @@ export const getClients = async () =>
 		.select({ id: clients.id, name: clients.name, email: clients.email })
 		.from(clients)
 		.orderBy(asc(clients.name));
+
+export const getClientsWithBookingCount = async () =>
+	db
+		.select({
+			id: clients.id,
+			name: clients.name,
+			email: clients.email,
+			phone: clients.phone,
+			userId: clients.userId,
+			bookingCount: count(bookings.id)
+		})
+		.from(clients)
+		.leftJoin(bookings, eq(bookings.clientId, clients.id))
+		.groupBy(clients.id)
+		.orderBy(asc(clients.name));
+
+export type ClientListItem = Awaited<
+	ReturnType<typeof getClientsWithBookingCount>
+>[number];
 
 export const linkOrCreateClient = async ({ id, name, email }: NewAccount) => {
 	const existing = await db.query.clients.findFirst({
