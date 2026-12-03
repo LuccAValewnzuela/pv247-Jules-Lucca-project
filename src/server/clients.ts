@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, count, eq, isNull, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, isNull, sql } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import { bookings, clients } from '@/db/schema';
@@ -30,6 +30,21 @@ export const getClientsWithBookingCount = async () =>
 export type ClientListItem = Awaited<
 	ReturnType<typeof getClientsWithBookingCount>
 >[number];
+
+export const getClientWithBookings = async (id: string) =>
+	db.query.clients.findFirst({
+		where: eq(clients.id, id),
+		with: {
+			bookings: {
+				orderBy: [desc(bookings.startsAt)],
+				with: { sessionType: true }
+			}
+		}
+	});
+
+export type ClientWithBookings = NonNullable<
+	Awaited<ReturnType<typeof getClientWithBookings>>
+>;
 
 export const linkOrCreateClient = async ({ id, name, email }: NewAccount) => {
 	const existing = await db.query.clients.findFirst({

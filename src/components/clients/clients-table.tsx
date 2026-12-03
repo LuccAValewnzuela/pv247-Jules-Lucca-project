@@ -10,6 +10,10 @@ import { useState } from 'react';
 
 import { Input } from '@/components/ui/input';
 import {
+	NativeSelect,
+	NativeSelectOption
+} from '@/components/ui/native-select';
+import {
 	Table,
 	TableBody,
 	TableCell,
@@ -19,7 +23,7 @@ import {
 } from '@/components/ui/table';
 import type { ClientListItem } from '@/server/clients';
 
-import { columns } from './columns';
+import { type AccountFilter, columns } from './columns';
 
 type ClientsTableProps = {
 	clients: ClientListItem[];
@@ -38,17 +42,32 @@ export const ClientsTable = ({ clients }: ClientsTableProps) => {
 	});
 
 	const rows = table.getRowModel().rows;
+	const accountColumn = table.getColumn('userId');
 
 	return (
 		<div className="flex flex-col gap-4">
-			<Input
-				type="search"
-				aria-label="Search clients"
-				placeholder="Search by name, email or phone"
-				value={search}
-				onChange={e => setSearch(e.target.value)}
-				className="max-w-sm"
-			/>
+			<div className="flex flex-col gap-2 sm:flex-row">
+				<Input
+					type="search"
+					aria-label="Search clients"
+					placeholder="Search by name, email or phone"
+					value={search}
+					onChange={e => setSearch(e.target.value)}
+					className="sm:max-w-sm"
+				/>
+				<NativeSelect
+					aria-label="Filter by account"
+					value={(accountColumn?.getFilterValue() as AccountFilter) ?? ''}
+					onChange={e =>
+						accountColumn?.setFilterValue(e.target.value || undefined)
+					}
+					className="sm:w-44"
+				>
+					<NativeSelectOption value="">All clients</NativeSelectOption>
+					<NativeSelectOption value="account">With account</NativeSelectOption>
+					<NativeSelectOption value="none">Without account</NativeSelectOption>
+				</NativeSelect>
+			</div>
 			<div className="rounded-lg border">
 				<Table>
 					<TableHeader>
@@ -79,7 +98,7 @@ export const ClientsTable = ({ clients }: ClientsTableProps) => {
 							</TableRow>
 						) : (
 							rows.map(row => (
-								<TableRow key={row.id}>
+								<TableRow key={row.id} className="relative">
 									{row.getVisibleCells().map(cell => (
 										<TableCell key={cell.id}>
 											{flexRender(
