@@ -8,8 +8,7 @@ export const getBankSettings = async () => {
                             .select()
                             .from(settings)
 
-    if(!bankSettings) return null;
-    return bankSettings[0];
+    return bankSettings[0] ?? null;
 };
 
 export type BankSettings = Awaited<ReturnType<typeof getBankSettings>>;

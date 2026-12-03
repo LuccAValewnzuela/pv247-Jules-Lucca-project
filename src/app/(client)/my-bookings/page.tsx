@@ -41,7 +41,7 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 			bookings={bookings}
 			todayMonthKey={parseMonthParam(undefined).key}
 			isTherapist={false}
-			bankSettings={bankSettings ?? undefined}
+			bankIban={bankSettings.iban ?? undefined}
 		/>
 	);
 };

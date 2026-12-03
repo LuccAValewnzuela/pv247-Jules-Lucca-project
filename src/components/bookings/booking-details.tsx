@@ -32,7 +32,7 @@ import { Settings } from '@/db/schema';
 type BookingDetailsProps = {
 	booking: MonthBooking;
 	isTherapist: boolean;
-	bankSettings?: Settings;
+	bankIban?: string;
 };
 
 type PaymentQrCodeProps = {
@@ -41,14 +41,14 @@ type PaymentQrCodeProps = {
 }
 
 export const PaymentQrCode = ( {iban, priceCents} : PaymentQrCodeProps) => {
-	const value = `SPD*1.0*ACC:${iban}*AM${(priceCents / 100).toFixed(2)}*CC:CZK`;
+	const value = `SPD*1.0*ACC:${iban}*AM:${(priceCents / 100).toFixed(2)}*CC:CZK`;
 	return <QRCodeSVG value={value} size={192} level='M' />;
 };
 
 export const BookingDetails = ({
 	booking,
 	isTherapist,
-	bankSettings,
+	bankIban,
 }: BookingDetailsProps) => {
 	const [confirmingCancel, setConfirmingCancel] = useState(false);
 	const [rescheduling, setRescheduling] = useState(false);
@@ -98,17 +98,17 @@ export const BookingDetails = ({
 					<dt className="text-muted-foreground">Format</dt>
 					<dd>{formatLabels[booking.format]}</dd>
 				</div>
-				<div>
+				<div className='col-span-2'>
 					<dt className="text-muted-foreground">Note</dt>
 					<dd className="whitespace-pre-wrap">
 						{booking.notes?.trim() || 'No note'}
 					</dd>
 				</div>
-				{!isTherapist && (
-					<div>
+				{!isTherapist && isOpen && (
+					<div className='col-span-2'>
 						<dt className="text-muted-foregorund">Payment</dt>
 						<dd className='whitespace-pre-wrap'>
-							<Button type="button" variant="link" onClick={() => setPayment(!payment)}>
+							<Button type="button" variant="link" className='px-0' onClick={() => setPayment(!payment)}>
 								{payment ? 'Hide payment QR' : 'Show payment QR'}
 							</Button>
 						</dd>
@@ -117,8 +117,8 @@ export const BookingDetails = ({
 
 			</dl>
 			{!isTherapist && payment && isOpen && (
-				bankSettings ? 
-				<PaymentQrCode iban={bankSettings.iban} priceCents={booking.priceCents}/>
+				bankIban ? 
+				<PaymentQrCode iban={bankIban} priceCents={booking.priceCents}/>
 				:
 				<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-sm">Therapist has no bank account setted yet.</p>
 			)}
@@ -137,7 +137,7 @@ export const BookingDetails = ({
 			<FormAlert message={confirmState.message} />
 			<FormAlert message={cancelState.message} />
 
-			{isOpen && !rescheduling && !payment && (
+			{isOpen && !rescheduling && (
 				<DialogFooter>
 					{confirmingCancel ? (
 						<form

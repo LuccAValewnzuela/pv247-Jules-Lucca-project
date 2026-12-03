@@ -60,7 +60,7 @@ type BookingsCalendarProps = {
 	bookings: MonthBooking[];
 	todayMonthKey: string;
 	isTherapist: boolean;
-	bankSettings?: Settings;
+	bankIban?: string;
 };
 
 export const BookingsCalendar = ({
@@ -69,7 +69,7 @@ export const BookingsCalendar = ({
 	bookings,
 	todayMonthKey,
 	isTherapist,
-	bankSettings,
+	bankIban,
 }: BookingsCalendarProps) => {
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -243,7 +243,7 @@ export const BookingsCalendar = ({
 							key={selected.id}
 							booking={selected}
 							isTherapist={isTherapist}
-							bankSettings={bankSettings}
+							bankIban={bankIban}
 						/>
 					)}
 				</DialogContent>

@@ -1,6 +1,6 @@
 'use client';
 
-import { BankSettingsActionState, iniitalBankSettingsActionState } from "@/lib/settings"
+import { iniitalBankSettingsActionState } from "@/lib/settings"
 import { createOrUpdateBankSettings } from "@/server/settings-actions"
 import { useActionState } from "react"
 import { Field, FieldLabel } from "../ui/field";
