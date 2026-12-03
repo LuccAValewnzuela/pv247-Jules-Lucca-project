@@ -26,18 +26,33 @@ import type { MonthBooking } from '@/server/bookings';
 
 import { RescheduleForm } from './reschedule-form';
 import { StatusBadge } from './status-badge';
+import { QRCodeSVG } from 'qrcode.react';
+import { Settings } from '@/db/schema';
 
 type BookingDetailsProps = {
 	booking: MonthBooking;
 	isTherapist: boolean;
+	bankSettings?: Settings;
+};
+
+type PaymentQrCodeProps = {
+	iban: string;
+	priceCents: number;
+}
+
+export const PaymentQrCode = ( {iban, priceCents} : PaymentQrCodeProps) => {
+	const value = `SPD*1.0*ACC:${iban}*AM${(priceCents / 100).toFixed(2)}*CC:CZK`;
+	return <QRCodeSVG value={value} size={192} level='M' />;
 };
 
 export const BookingDetails = ({
 	booking,
-	isTherapist
+	isTherapist,
+	bankSettings,
 }: BookingDetailsProps) => {
 	const [confirmingCancel, setConfirmingCancel] = useState(false);
 	const [rescheduling, setRescheduling] = useState(false);
+	const [payment, setPayment] = useState(false);
 	const [confirmState, confirmAction, confirmPending] = useActionState(
 		confirmBooking,
 		initialBookingActionState
@@ -83,14 +98,30 @@ export const BookingDetails = ({
 					<dt className="text-muted-foreground">Format</dt>
 					<dd>{formatLabels[booking.format]}</dd>
 				</div>
-				<div className="col-span-2">
+				<div>
 					<dt className="text-muted-foreground">Note</dt>
 					<dd className="whitespace-pre-wrap">
 						{booking.notes?.trim() || 'No note'}
 					</dd>
 				</div>
-			</dl>
+				{!isTherapist && (
+					<div>
+						<dt className="text-muted-foregorund">Payment</dt>
+						<dd className='whitespace-pre-wrap'>
+							<Button type="button" variant="link" onClick={() => setPayment(!payment)}>
+								{payment ? 'Hide payment QR' : 'Show payment QR'}
+							</Button>
+						</dd>
+					</div>
+				)}
 
+			</dl>
+			{!isTherapist && payment && isOpen && (
+				bankSettings ? 
+				<PaymentQrCode iban={bankSettings.iban} priceCents={booking.priceCents}/>
+				:
+				<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-sm">Therapist has no bank account setted yet.</p>
+			)}
 			{isTherapist && rescheduling && isOpen && (
 				<RescheduleForm
 					booking={booking}
@@ -106,7 +137,7 @@ export const BookingDetails = ({
 			<FormAlert message={confirmState.message} />
 			<FormAlert message={cancelState.message} />
 
-			{isOpen && !rescheduling && (
+			{isOpen && !rescheduling && !payment && (
 				<DialogFooter>
 					{confirmingCancel ? (
 						<form

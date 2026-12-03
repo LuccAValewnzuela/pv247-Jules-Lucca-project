@@ -19,6 +19,7 @@ import { cn } from '@/lib/cn';
 import type { MonthBooking } from '@/server/bookings';
 
 import { BookingDetails } from './booking-details';
+import { Settings } from '@/db/schema';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
@@ -59,6 +60,7 @@ type BookingsCalendarProps = {
 	bookings: MonthBooking[];
 	todayMonthKey: string;
 	isTherapist: boolean;
+	bankSettings?: Settings;
 };
 
 export const BookingsCalendar = ({
@@ -66,7 +68,8 @@ export const BookingsCalendar = ({
 	days,
 	bookings,
 	todayMonthKey,
-	isTherapist
+	isTherapist,
+	bankSettings,
 }: BookingsCalendarProps) => {
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -240,6 +243,7 @@ export const BookingsCalendar = ({
 							key={selected.id}
 							booking={selected}
 							isTherapist={isTherapist}
+							bankSettings={bankSettings}
 						/>
 					)}
 				</DialogContent>
