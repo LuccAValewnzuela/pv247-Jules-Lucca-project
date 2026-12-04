@@ -107,17 +107,17 @@ export const getMyBookings = async (userId: string) => {
 	return { upcoming, past };
 };
 
-export const getBookingsForMonth = async (month: Month, userId?: string) => {
-	const [start, end] = pragueMonthBounds(month);
+export const getBookingsForCalendar = async ( options? : { month?: Month, userId?: string }) => {
+	const [start, end] = options?.month ? pragueMonthBounds(options.month) : [ undefined, undefined ];
 
-	const client = userId ? await getClientForUser(userId) : undefined;
-	if (userId && !client) return null;
+	const client = options?.userId ? await getClientForUser(options?.userId) : undefined;
+	if (options?.userId && !client) return null;
 
 	return db.query.bookings.findMany({
 		where: and(
 			client ? eq(bookings.clientId, client.id) : undefined,
-			gte(bookings.startsAt, start),
-			lt(bookings.startsAt, end),
+			start ? gte(bookings.startsAt, start) : undefined,
+			end ? lt(bookings.startsAt, end) : undefined,
 			ne(bookings.status, 'cancelled')
 		),
 		orderBy: [asc(bookings.startsAt)],
@@ -138,5 +138,5 @@ export type MyBooking = NonNullable<
 >['upcoming'][number];
 
 export type MonthBooking = NonNullable<
-	Awaited<ReturnType<typeof getBookingsForMonth>>
+	Awaited<ReturnType<typeof getBookingsForCalendar>>
 >[number];

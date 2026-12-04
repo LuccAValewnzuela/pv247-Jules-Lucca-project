@@ -8,7 +8,7 @@ import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { buildMonthGrid, parseMonthParam } from '@/lib/calendar';
-import { getBookingsForMonth } from '@/server/bookings';
+import { getBookingsForCalendar } from '@/server/bookings';
 
 export const metadata: Metadata = { title: 'Bookings' };
 
@@ -24,7 +24,7 @@ const TherapistBookingCalendar = async ({
 
 	const { month: monthParam } = await searchParams;
 	const month = parseMonthParam(monthParam);
-	const bookings = await getBookingsForMonth(month);
+	const bookings = await getBookingsForCalendar({ month });
 
 	if (!bookings) {
 		return (

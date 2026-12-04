@@ -1,12 +1,11 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileDown } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Settings } from '@/db/schema';
 import { formatPragueDate, formatTimeRange } from '@/lib/availability';
 import { toPragueDateKey } from '@/lib/bookings';
 import {
@@ -134,6 +133,13 @@ export const BookingsCalendar = ({
 					</Button>
 				)}
 			</div>
+
+			<Button asChild variant="secondary">
+				<Link href={`${baseUrl}/export`}>
+					<FileDown />
+					Export calendar
+				</Link>
+			</Button>
 
 			{legend.length > 0 && (
 				<ul className="flex flex-wrap gap-x-4 gap-y-1">
