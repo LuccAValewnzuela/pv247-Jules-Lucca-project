@@ -6,6 +6,7 @@ import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Settings } from '@/db/schema';
 import { formatPragueDate, formatTimeRange } from '@/lib/availability';
 import { toPragueDateKey } from '@/lib/bookings';
 import {
@@ -59,6 +60,7 @@ type BookingsCalendarProps = {
 	bookings: MonthBooking[];
 	todayMonthKey: string;
 	isTherapist: boolean;
+	bankIban?: string;
 };
 
 export const BookingsCalendar = ({
@@ -66,7 +68,8 @@ export const BookingsCalendar = ({
 	days,
 	bookings,
 	todayMonthKey,
-	isTherapist
+	isTherapist,
+	bankIban
 }: BookingsCalendarProps) => {
 	const [selectedId, setSelectedId] = useState<string | null>(null);
 
@@ -240,6 +243,7 @@ export const BookingsCalendar = ({
 							key={selected.id}
 							booking={selected}
 							isTherapist={isTherapist}
+							bankIban={bankIban}
 						/>
 					)}
 				</DialogContent>

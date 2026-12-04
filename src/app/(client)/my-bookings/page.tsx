@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { buildMonthGrid, parseMonthParam } from '@/lib/calendar';
 import { getBookingsForMonth } from '@/server/bookings';
+import { getBankSettings } from '@/server/settings';
 
 export const metadata: Metadata = { title: 'My bookings' };
 
@@ -22,6 +23,7 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 	const { month: monthParam } = await searchParams;
 	const month = parseMonthParam(monthParam);
 	const bookings = await getBookingsForMonth(month, session.user.id);
+	const bankSettings = await getBankSettings();
 
 	if (!bookings) {
 		return (
@@ -38,6 +40,7 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 			bookings={bookings}
 			todayMonthKey={parseMonthParam(undefined).key}
 			isTherapist={false}
+			bankIban={bankSettings?.iban}
 		/>
 	);
 };

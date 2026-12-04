@@ -1,5 +1,6 @@
 'use client';
 
+import { QRCodeSVG } from 'qrcode.react';
 import { useActionState, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import {
 	DialogTitle
 } from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/field-error';
+import { Settings } from '@/db/schema';
 import {
 	formatDuration,
 	formatPriceCents,
@@ -30,14 +32,33 @@ import { StatusBadge } from './status-badge';
 type BookingDetailsProps = {
 	booking: MonthBooking;
 	isTherapist: boolean;
+	bankIban?: string;
+};
+
+type PaymentQrCodeProps = {
+	iban: string;
+	priceCents: number;
+};
+
+export const PaymentQrCode = ({ iban, priceCents }: PaymentQrCodeProps) => {
+	const value = `SPD*1.0*ACC:${iban}*AM:${(priceCents / 100).toFixed(2)}*CC:CZK`;
+	return (
+		<div className="flex flex-col gap-5 rounded-lg border p-3">
+			<p className="text-md font-semibold">Pay your booking scanning the QR</p>
+			<QRCodeSVG value={value} size={150} level="M" className="self-center" />
+			<p className="text-muted-foreground self-center">IBAN: {iban}</p>
+		</div>
+	);
 };
 
 export const BookingDetails = ({
 	booking,
-	isTherapist
+	isTherapist,
+	bankIban
 }: BookingDetailsProps) => {
 	const [confirmingCancel, setConfirmingCancel] = useState(false);
 	const [rescheduling, setRescheduling] = useState(false);
+	const [payment, setPayment] = useState(false);
 	const [confirmState, confirmAction, confirmPending] = useActionState(
 		confirmBooking,
 		initialBookingActionState
@@ -89,8 +110,32 @@ export const BookingDetails = ({
 						{booking.notes?.trim() || 'No note'}
 					</dd>
 				</div>
+				{!isTherapist && isOpen && (
+					<div className="col-span-2">
+						<dt className="text-muted-foregorund">Payment</dt>
+						<dd className="whitespace-pre-wrap">
+							<Button
+								type="button"
+								variant="link"
+								className="px-0"
+								onClick={() => setPayment(!payment)}
+							>
+								{payment ? 'Hide payment QR' : 'Show payment QR'}
+							</Button>
+						</dd>
+					</div>
+				)}
 			</dl>
-
+			{!isTherapist &&
+				payment &&
+				isOpen &&
+				(bankIban ? (
+					<PaymentQrCode iban={bankIban} priceCents={booking.priceCents} />
+				) : (
+					<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-sm">
+						Therapist has no bank account setted yet.
+					</p>
+				))}
 			{isTherapist && rescheduling && isOpen && (
 				<RescheduleForm
 					booking={booking}

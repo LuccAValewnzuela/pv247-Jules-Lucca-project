@@ -25,6 +25,9 @@ const Dashboard = async () => {
 				<Button asChild variant="outline">
 					<Link href="/dashboard/bookings">Bookings</Link>
 				</Button>
+				<Button asChild variant="outline">
+					<Link href="/dashboard/settings">Bank Settings</Link>
+				</Button>
 			</nav>
 		</div>
 	);
