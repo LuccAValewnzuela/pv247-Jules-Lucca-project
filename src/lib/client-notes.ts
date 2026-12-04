@@ -1,8 +1,9 @@
 import z from 'zod';
 
-export const clientIdSchema = z
-	.string()
-	.regex(/^[0-9a-f]{32}$/, 'Invalid client.');
+const ID_PATTERN = /^[0-9a-f]{32}$/;
+
+export const clientIdSchema = z.string().regex(ID_PATTERN, 'Invalid client.');
+export const noteIdSchema = z.string().regex(ID_PATTERN, 'Invalid note.');
 
 export const clientNoteFormSchema = z.object({
 	noteDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Enter a valid date.'),

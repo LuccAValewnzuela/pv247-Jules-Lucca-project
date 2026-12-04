@@ -10,20 +10,16 @@ import { parsePragueDateTimeLocal } from '@/lib/availability';
 import {
 	clientIdSchema,
 	clientNoteFormSchema,
-	type ClientNoteActionState
+	noteIdSchema,
+	type ClientNoteActionState,
+	type ClientNoteFieldErrors
 } from '@/lib/client-notes';
 
-export const createClientNote = async (
-	_prevState: ClientNoteActionState,
-	formData: FormData
-): Promise<ClientNoteActionState> => {
-	await assertTherapist();
+type ParsedNoteForm =
+	| { errors: ClientNoteFieldErrors }
+	| { data: { noteDate: Date; content: string } };
 
-	const parsedClientId = clientIdSchema.safeParse(formData.get('clientId'));
-	if (!parsedClientId.success) {
-		return { message: 'Invalid client.' };
-	}
-
+const parseNoteForm = (formData: FormData): ParsedNoteForm => {
 	const parsed = clientNoteFormSchema.safeParse({
 		noteDate: formData.get('noteDate'),
 		content: formData.get('content')
@@ -37,6 +33,37 @@ export const createClientNote = async (
 		return { errors: { noteDate: ['Enter a valid date.'] } };
 	}
 
+	return { data: { noteDate, content: parsed.data.content } };
+};
+
+const findNote = async (formData: FormData) => {
+	const parsedId = noteIdSchema.safeParse(formData.get('noteId'));
+	if (!parsedId.success) return undefined;
+
+	return db.query.clientNotes.findFirst({
+		where: eq(clientNotes.id, parsedId.data),
+		columns: { id: true, clientId: true }
+	});
+};
+
+const clientPath = (clientId: string) => `/dashboard/clients/${clientId}`;
+
+export const createClientNote = async (
+	_prevState: ClientNoteActionState,
+	formData: FormData
+): Promise<ClientNoteActionState> => {
+	await assertTherapist();
+
+	const parsedClientId = clientIdSchema.safeParse(formData.get('clientId'));
+	if (!parsedClientId.success) {
+		return { message: 'Invalid client.' };
+	}
+
+	const form = parseNoteForm(formData);
+	if ('errors' in form) {
+		return { errors: form.errors };
+	}
+
 	const client = await db.query.clients.findFirst({
 		where: eq(clients.id, parsedClientId.data),
 		columns: { id: true }
@@ -45,13 +72,53 @@ export const createClientNote = async (
 		return { message: 'Client not found.' };
 	}
 
-	await db.insert(clientNotes).values({
-		clientId: client.id,
-		noteDate,
-		content: parsed.data.content
-	});
+	await db.insert(clientNotes).values({ clientId: client.id, ...form.data });
 
-	revalidatePath(`/dashboard/clients/${client.id}`);
+	revalidatePath(clientPath(client.id));
+
+	return { success: true };
+};
+
+export const updateClientNote = async (
+	_prevState: ClientNoteActionState,
+	formData: FormData
+): Promise<ClientNoteActionState> => {
+	await assertTherapist();
+
+	const form = parseNoteForm(formData);
+	if ('errors' in form) {
+		return { errors: form.errors };
+	}
+
+	const note = await findNote(formData);
+	if (!note) {
+		return { message: 'Note not found.' };
+	}
+
+	await db
+		.update(clientNotes)
+		.set(form.data)
+		.where(eq(clientNotes.id, note.id));
+
+	revalidatePath(clientPath(note.clientId));
+
+	return { success: true };
+};
+
+export const deleteClientNote = async (
+	_prevState: ClientNoteActionState,
+	formData: FormData
+): Promise<ClientNoteActionState> => {
+	await assertTherapist();
+
+	const note = await findNote(formData);
+	if (!note) {
+		return { message: 'Note not found.' };
+	}
+
+	await db.delete(clientNotes).where(eq(clientNotes.id, note.id));
+
+	revalidatePath(clientPath(note.clientId));
 
 	return { success: true };
 };
