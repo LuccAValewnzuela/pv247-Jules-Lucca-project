@@ -37,6 +37,7 @@ export const ClientsTable = ({ clients }: ClientsTableProps) => {
 		data: clients,
 		state: { globalFilter: search },
 		onGlobalFilterChange: setSearch,
+		getColumnCanGlobalFilter: () => true,
 		getCoreRowModel: getCoreRowModel(),
 		getFilteredRowModel: getFilteredRowModel()
 	});
