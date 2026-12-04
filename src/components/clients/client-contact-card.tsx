@@ -1,7 +1,8 @@
-import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatPragueDate } from '@/lib/availability';
 import type { ClientDetail } from '@/server/clients';
+
+import { AccountBadge } from './account-badge';
 
 type ClientContactCardProps = {
 	client: ClientDetail;
@@ -32,16 +33,7 @@ export const ClientContactCard = ({ client }: ClientContactCardProps) => (
 				</dd>
 				<dt className="text-muted-foreground">Account</dt>
 				<dd>
-					{client.userId ? (
-						<Badge className="bg-primary/15 text-primary">Google</Badge>
-					) : (
-						<Badge
-							variant="secondary"
-							className="bg-muted text-muted-foreground"
-						>
-							No account
-						</Badge>
-					)}
+					<AccountBadge hasAccount={client.userId !== null} />
 				</dd>
 				<dt className="text-muted-foreground">Client since</dt>
 				<dd>{formatPragueDate(client.createdAt)}</dd>

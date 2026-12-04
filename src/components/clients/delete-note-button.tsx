@@ -9,9 +9,10 @@ import { deleteClientNote } from '@/server/client-note-actions';
 
 type DeleteNoteButtonProps = {
 	noteId: string;
+	date: string;
 };
 
-export const DeleteNoteButton = ({ noteId }: DeleteNoteButtonProps) => {
+export const DeleteNoteButton = ({ noteId, date }: DeleteNoteButtonProps) => {
 	const [confirming, setConfirming] = useState(false);
 	const [state, formAction, pending] = useActionState(
 		deleteClientNote,
@@ -24,6 +25,7 @@ export const DeleteNoteButton = ({ noteId }: DeleteNoteButtonProps) => {
 				type="button"
 				variant="ghost"
 				size="sm"
+				aria-label={`Delete note from ${date}`}
 				onClick={() => setConfirming(true)}
 			>
 				Delete

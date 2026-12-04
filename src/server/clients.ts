@@ -12,8 +12,8 @@ export const getClients = async () =>
 		.from(clients)
 		.orderBy(asc(clients.name));
 
-export const getClientsWithBookingCount = async () =>
-	db
+export const getClientsWithBookingCount = async () => {
+	const rows = await db
 		.select({
 			id: clients.id,
 			name: clients.name,
@@ -27,6 +27,12 @@ export const getClientsWithBookingCount = async () =>
 		.groupBy(clients.id)
 		.orderBy(asc(clients.name));
 
+	return rows.map(({ userId, ...client }) => ({
+		...client,
+		hasAccount: userId !== null
+	}));
+};
+
 export type ClientListItem = Awaited<
 	ReturnType<typeof getClientsWithBookingCount>
 >[number];
@@ -34,6 +40,14 @@ export type ClientListItem = Awaited<
 export const getClientDetail = async (id: string) =>
 	db.query.clients.findFirst({
 		where: eq(clients.id, id),
+		columns: {
+			id: true,
+			name: true,
+			email: true,
+			phone: true,
+			userId: true,
+			createdAt: true
+		},
 		with: {
 			bookings: {
 				orderBy: [desc(bookings.startsAt)],

@@ -22,23 +22,25 @@ type ClientNoteItemProps = {
 
 export const ClientNoteItem = ({ note }: ClientNoteItemProps) => {
 	const [editing, setEditing] = useState(false);
+	const date = formatPragueDate(note.noteDate);
 
 	return (
 		<li className="rounded-lg border p-4">
 			<div className="flex flex-wrap items-center justify-between gap-2">
 				<p className="text-muted-foreground text-xs font-semibold tracking-wide uppercase">
-					{formatPragueDate(note.noteDate)}
+					{date}
 				</p>
 				<div className="flex items-center gap-1">
 					<Button
 						type="button"
 						variant="ghost"
 						size="sm"
+						aria-label={`Edit note from ${date}`}
 						onClick={() => setEditing(true)}
 					>
 						Edit
 					</Button>
-					<DeleteNoteButton noteId={note.id} />
+					<DeleteNoteButton noteId={note.id} date={date} />
 				</div>
 			</div>
 			<p className="mt-2 text-sm whitespace-pre-wrap">{note.content}</p>

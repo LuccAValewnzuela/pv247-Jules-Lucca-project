@@ -42,7 +42,7 @@ export const ClientsTable = ({ clients }: ClientsTableProps) => {
 	});
 
 	const rows = table.getRowModel().rows;
-	const accountColumn = table.getColumn('userId');
+	const accountColumn = table.getColumn('hasAccount');
 
 	return (
 		<div className="flex flex-col gap-4">

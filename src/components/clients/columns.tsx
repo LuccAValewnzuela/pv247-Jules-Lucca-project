@@ -1,8 +1,9 @@
 import { ColumnDef } from '@tanstack/react-table';
 import Link from 'next/link';
 
-import { Badge } from '@/components/ui/badge';
 import type { ClientListItem } from '@/server/clients';
+
+import { AccountBadge } from './account-badge';
 
 export type AccountFilter = 'account' | 'none';
 
@@ -32,22 +33,13 @@ export const columns: ColumnDef<ClientListItem>[] = [
 		cell: ({ getValue }) => getValue<string | null>() ?? '—'
 	},
 	{
-		accessorKey: 'userId',
+		accessorKey: 'hasAccount',
 		size: 130,
 		header: 'Account',
 		enableGlobalFilter: false,
 		filterFn: (row, columnId, value: AccountFilter) =>
-			value === 'account'
-				? row.getValue(columnId) !== null
-				: row.getValue(columnId) === null,
-		cell: ({ getValue }) =>
-			getValue<string | null>() ? (
-				<Badge className="bg-primary/15 text-primary">Google</Badge>
-			) : (
-				<Badge variant="secondary" className="bg-muted text-muted-foreground">
-					No account
-				</Badge>
-			)
+			row.getValue(columnId) === (value === 'account'),
+		cell: ({ getValue }) => <AccountBadge hasAccount={getValue<boolean>()} />
 	},
 	{
 		accessorKey: 'bookingCount',
