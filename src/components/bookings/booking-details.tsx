@@ -11,7 +11,6 @@ import {
 	DialogTitle
 } from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/field-error';
-import { Settings } from '@/db/schema';
 import {
 	formatDuration,
 	formatPriceCents,
@@ -41,7 +40,7 @@ type PaymentQrCodeProps = {
 };
 
 export const PaymentQrCode = ({ iban, priceCents }: PaymentQrCodeProps) => {
-	const value = `SPD*1.0*ACC:${iban}*AM:${(priceCents / 100).toFixed(2)}*CC:CZK`;
+	const value = `SPD*1.0*ACC:${iban}*AM:${(priceCents / 100).toFixed(2)}*CC:EUR`;
 	return (
 		<div className="flex flex-col gap-5 rounded-lg border p-3">
 			<p className="text-md font-semibold">Pay your booking scanning the QR</p>
