@@ -27,6 +27,7 @@ import type { MonthBooking } from '@/server/bookings';
 
 import { RescheduleForm } from './reschedule-form';
 import { StatusBadge } from './status-badge';
+import Link from 'next/link';
 
 type BookingDetailsProps = {
 	booking: MonthBooking;
@@ -101,7 +102,16 @@ export const BookingDetails = ({
 				</div>
 				<div>
 					<dt className="text-muted-foreground">Format</dt>
-					<dd>{formatLabels[booking.format]}</dd>
+					<dd>
+						{formatLabels[booking.format]}
+						{booking.format === "online" && booking.videoCallUrl && (
+							<>
+								<Link className="ml-2 text-primary underline-offset-4 hover:underline" href={booking.videoCallUrl}>
+									(Join online session)
+								</Link>
+							</>
+						)}
+					</dd>
 				</div>
 				<div className="col-span-2">
 					<dt className="text-muted-foreground">Note</dt>

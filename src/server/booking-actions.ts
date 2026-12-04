@@ -19,6 +19,7 @@ import {
 	cancelBookingSchema,
 	createBookingSchema,
 	createTherapistBookingSchema,
+	createVideoCallUrl,
 	rescheduleBookingSchema,
 	toSlotOptions,
 	type BookingActionState,
@@ -181,6 +182,8 @@ export const createBooking = async (
 		return { message: 'Enter a valid Prague date and time.' };
 	}
 
+	const videoCallUrl = parsed.data.format === "online" ? createVideoCallUrl() : undefined;
+
 	const result = await db.transaction(async tx => {
 		const clientRows = await tx
 			.select({ id: clients.id })
@@ -207,6 +210,7 @@ export const createBooking = async (
 			format: parsed.data.format,
 			startsAt,
 			endsAt: slot.endsAt,
+			videoCallUrl,
 			status: 'pending',
 			notes: parsed.data.notes || null
 		});
@@ -249,6 +253,8 @@ export const createTherapistBooking = async (
 	if (!startsAt) {
 		return { message: 'Enter a valid Prague date and time.' };
 	}
+
+	const videoCallUrl = parsed.data.format === "online" ? createVideoCallUrl() : undefined;
 
 	const result = await db.transaction(async tx => {
 		let clientId: string;
@@ -304,6 +310,7 @@ export const createTherapistBooking = async (
 			priceCents: slot.priceCents,
 			format: parsed.data.format,
 			startsAt,
+			videoCallUrl,
 			endsAt: slot.endsAt,
 			status: 'confirmed',
 			notes: parsed.data.notes || null
