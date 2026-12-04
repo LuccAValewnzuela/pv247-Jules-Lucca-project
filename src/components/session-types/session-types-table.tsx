@@ -30,7 +30,7 @@ export const SessionTypesTable = ({ sessionTypes }: SessionTypesTableProps) => {
 	});
 
 	return (
-		<div className="rounded-lg border">
+		<div className="overflow-hidden rounded-lg border">
 			<Table>
 				<TableHeader>
 					{table.getHeaderGroups().map(headerGroup => (
