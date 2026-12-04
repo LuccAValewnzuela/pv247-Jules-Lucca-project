@@ -107,10 +107,17 @@ export const getMyBookings = async (userId: string) => {
 	return { upcoming, past };
 };
 
-export const getBookingsForCalendar = async ( options? : { month?: Month, userId?: string }) => {
-	const [start, end] = options?.month ? pragueMonthBounds(options.month) : [ undefined, undefined ];
+export const getBookingsForCalendar = async (options?: {
+	month?: Month;
+	userId?: string;
+}) => {
+	const [start, end] = options?.month
+		? pragueMonthBounds(options.month)
+		: [undefined, undefined];
 
-	const client = options?.userId ? await getClientForUser(options?.userId) : undefined;
+	const client = options?.userId
+		? await getClientForUser(options?.userId)
+		: undefined;
 	if (options?.userId && !client) return null;
 
 	return db.query.bookings.findMany({

@@ -133,7 +133,6 @@ export const BookingsCalendar = ({
 				</Button>
 			</div>
 
-
 			{legend.length > 0 && (
 				<ul className="flex flex-wrap gap-x-4 gap-y-1">
 					{legend.map(booking => (

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import { useActionState, useState } from 'react';
 
@@ -27,7 +28,6 @@ import type { MonthBooking } from '@/server/bookings';
 
 import { RescheduleForm } from './reschedule-form';
 import { StatusBadge } from './status-badge';
-import Link from 'next/link';
 
 type BookingDetailsProps = {
 	booking: MonthBooking;
@@ -104,9 +104,12 @@ export const BookingDetails = ({
 					<dt className="text-muted-foreground">Format</dt>
 					<dd>
 						{formatLabels[booking.format]}
-						{booking.format === "online" && booking.videoCallUrl && (
+						{booking.format === 'online' && booking.videoCallUrl && (
 							<>
-								<Link className="ml-2 text-primary underline-offset-4 hover:underline" href={booking.videoCallUrl}>
+								<Link
+									className="text-primary ml-2 underline-offset-4 hover:underline"
+									href={booking.videoCallUrl}
+								>
 									(Join online session)
 								</Link>
 							</>

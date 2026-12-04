@@ -62,8 +62,8 @@ export const intervalsOverlap = (a: Interval, b: Interval): boolean =>
 	a.startsAt < b.endsAt && b.startsAt < a.endsAt;
 
 export const createVideoCallUrl = () => {
-    const room = crypto.randomUUID();
-    return `https://meet.jit.si/${room}`;
+	const room = crypto.randomUUID();
+	return `https://meet.jit.si/${room}`;
 };
 
 export const generateSlots = ({

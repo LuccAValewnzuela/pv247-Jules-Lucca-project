@@ -22,7 +22,10 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 
 	const { month: monthParam } = await searchParams;
 	const month = parseMonthParam(monthParam);
-	const bookings = await getBookingsForCalendar({ month, userId: session.user.id });
+	const bookings = await getBookingsForCalendar({
+		month,
+		userId: session.user.id
+	});
 	const bankSettings = await getBankSettings();
 
 	if (!bookings) {

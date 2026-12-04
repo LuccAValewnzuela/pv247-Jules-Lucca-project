@@ -182,7 +182,8 @@ export const createBooking = async (
 		return { message: 'Enter a valid Prague date and time.' };
 	}
 
-	const videoCallUrl = parsed.data.format === "online" ? createVideoCallUrl() : undefined;
+	const videoCallUrl =
+		parsed.data.format === 'online' ? createVideoCallUrl() : undefined;
 
 	const result = await db.transaction(async tx => {
 		const clientRows = await tx
@@ -254,7 +255,8 @@ export const createTherapistBooking = async (
 		return { message: 'Enter a valid Prague date and time.' };
 	}
 
-	const videoCallUrl = parsed.data.format === "online" ? createVideoCallUrl() : undefined;
+	const videoCallUrl =
+		parsed.data.format === 'online' ? createVideoCallUrl() : undefined;
 
 	const result = await db.transaction(async tx => {
 		let clientId: string;
