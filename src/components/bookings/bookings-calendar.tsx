@@ -57,7 +57,6 @@ type BookingsCalendarProps = {
 	month: Month;
 	days: CalendarDay[];
 	bookings: MonthBooking[];
-	todayMonthKey: string;
 	isTherapist: boolean;
 	bankIban?: string;
 };
@@ -66,7 +65,6 @@ export const BookingsCalendar = ({
 	month,
 	days,
 	bookings,
-	todayMonthKey,
 	isTherapist,
 	bankIban
 }: BookingsCalendarProps) => {
@@ -127,19 +125,14 @@ export const BookingsCalendar = ({
 						{formatMonthLabel(month)}
 					</h2>
 				</div>
-				{month.key !== todayMonthKey && (
-					<Button asChild variant="outline" size="sm">
-						<Link href={`${baseUrl}?month=${todayMonthKey}`}>Today</Link>
-					</Button>
-				)}
+				<Button asChild variant="secondary">
+					<a href={`${baseUrl}/export`}>
+						<FileDown />
+						Export calendar
+					</a>
+				</Button>
 			</div>
 
-			<Button asChild variant="secondary">
-				<Link href={`${baseUrl}/export`}>
-					<FileDown />
-					Export calendar
-				</Link>
-			</Button>
 
 			{legend.length > 0 && (
 				<ul className="flex flex-wrap gap-x-4 gap-y-1">

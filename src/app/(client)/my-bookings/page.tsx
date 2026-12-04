@@ -38,7 +38,6 @@ const MyBookings = async ({ searchParams }: MyBookingsProps) => {
 			month={month}
 			days={buildMonthGrid(month)}
 			bookings={bookings}
-			todayMonthKey={parseMonthParam(undefined).key}
 			isTherapist={false}
 			bankIban={bankSettings?.iban}
 		/>

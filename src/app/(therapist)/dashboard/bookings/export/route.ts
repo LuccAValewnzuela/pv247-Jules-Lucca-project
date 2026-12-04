@@ -3,6 +3,10 @@ import { buildIcs, type IcsStatus } from "@/lib/ics";
 import { getBookingsForCalendar } from "@/server/bookings";
 import { NextResponse } from "next/server";
 
+const parseFormat = (format: "in_person" | "online") => {
+    return format === "in_person" ? "In person" : "Online";
+};
+
 export async function GET(_request: Request) {
     const session = await getSession();
 
@@ -23,8 +27,8 @@ export async function GET(_request: Request) {
         startsAt: event.startsAt,
         endsAt: event.endsAt,
         summary: `${event.client.name} - ${event.sessionType.name}`,
-        description: `Notes: ${event.notes ?? "No notes"}\nPrice: ${(event.priceCents / 100).toFixed(2)}\nSession: ${event.sessionType.description}\nFormat: ${event.format}\nClient: ${event.client.name}`,
-        location: event.format === "in_person" ? "In person" : "Online",
+        description: `Notes: ${event.notes ?? "No notes"}\nPrice: ${(event.priceCents / 100).toFixed(2)}€\nSession: ${event.sessionType.description}\nFormat: ${parseFormat(event.format)}\nClient: ${event.client.name}`,
+        location: parseFormat(event.format),
         url: event.videoCallUrl ?? undefined,
         status: event.status === "pending" ? "TENTATIVE" : event.status === "confirmed" ? "CONFIRMED" : "CANCELLED" as IcsStatus
     }));

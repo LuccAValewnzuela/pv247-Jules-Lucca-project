@@ -39,7 +39,6 @@ const TherapistBookingCalendar = async ({
 			month={month}
 			days={buildMonthGrid(month)}
 			bookings={bookings}
-			todayMonthKey={parseMonthParam(undefined).key}
 			isTherapist={true}
 		/>
 	);
