@@ -30,7 +30,6 @@ type EmailContext = {
 };
 
 type EmailActionError = {
-    status: number | null;
     message: string;
 };
 

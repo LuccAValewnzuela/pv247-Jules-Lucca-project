@@ -35,7 +35,7 @@ const bookPath = '/book';
 const myBookingsPath = '/my-bookings';
 const dashboardBookingsPath = '/dashboard/bookings';
 const therapistEmail = process.env.THERAPIST_EMAIL ?? process.env.SEED_THERAPIST_EMAIL;
-const fromEmail = process.env.BOOKING_FROM_EMAIL ?? process.env.RESEND_FROM_EMAIL;
+const fromEmail = process.env.BOOKING_FROM_EMAIL ?? process.env.GMAIL_USER;
 
 type BookingTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
