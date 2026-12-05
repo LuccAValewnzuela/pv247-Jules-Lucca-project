@@ -1,12 +1,17 @@
 import 'server-only';
-
-import { Resend } from 'resend';
-
+import nodemailer from 'nodemailer';
 import { EmailActionState, EmailInfo } from '@/lib/email';
 
-const resend = process.env.RESEND_API_KEY
-	? new Resend(process.env.RESEND_API_KEY)
-	: null;
+const SMTP_EMAIL = process.env.GMAIL_USER;
+const EMAIL_PASSWORD = process.env.GOOGLE_APP_PASSWORD;
+
+const mailTransport = nodemailer.createTransport({
+	service: "gmail",
+	auth: {
+		user: SMTP_EMAIL,
+		pass: EMAIL_PASSWORD
+	}
+});
 
 export const sendEmail = async ({
 	from,
@@ -14,26 +19,17 @@ export const sendEmail = async ({
 	subject,
 	body
 }: EmailInfo): Promise<EmailActionState> => {
-	if (!resend) {
+	if (!mailTransport) {
 		return {
 			success: false,
-			error: { status: null, message: 'Email service is not configured.' }
+			error: { message: 'Email service is not configured.' }
 		};
 	}
-
-	const { data, error } = await resend.emails.send({
-		from,
-		to,
-		subject,
-		html: body
-	});
-
-	if (error) {
-		return {
-			success: false,
-			error: { status: error.statusCode, message: error.message }
-		};
+	try {
+		const info = await mailTransport.sendMail({from, to, subject, html: body });
+		return { success: true, message: info.message }
 	}
-
-	return { success: true, message: data?.id };
+	catch (error) {
+		return { success: false, error: { message: error instanceof Error ? error.message : 'Failed to send email'} };
+	}
 };
