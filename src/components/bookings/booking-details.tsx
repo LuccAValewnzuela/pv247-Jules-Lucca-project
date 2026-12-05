@@ -30,6 +30,8 @@ import type { MonthBooking } from '@/server/bookings';
 
 import { RescheduleForm } from './reschedule-form';
 import { StatusBadge } from './status-badge';
+import { Field, FieldLabel } from '../ui/field';
+import { Input } from '../ui/input';
 
 type BookingDetailsProps = {
 	booking: MonthBooking;
