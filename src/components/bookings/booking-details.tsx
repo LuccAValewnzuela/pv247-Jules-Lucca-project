@@ -27,6 +27,8 @@ import type { MonthBooking } from '@/server/bookings';
 
 import { RescheduleForm } from './reschedule-form';
 import { StatusBadge } from './status-badge';
+import { Field, FieldLabel } from '../ui/field';
+import { Input } from '../ui/input';
 
 type BookingDetailsProps = {
 	booking: MonthBooking;
@@ -176,6 +178,11 @@ export const BookingDetails = ({
 							>
 								{cancelPending ? 'Cancelling...' : 'Yes, cancel'}
 							</Button>
+
+							<Field>
+								<FieldLabel htmlFor='reason'>Reason (optional)</FieldLabel>
+								<Input type='text' id='reason' name='reason' disabled={cancelPending} />
+							</Field>
 						</form>
 					) : (
 						<>
