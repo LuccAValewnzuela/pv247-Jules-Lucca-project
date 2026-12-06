@@ -1,6 +1,5 @@
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge as UiStatusBadge } from '@/components/ui/status-badge';
 import { type BookingStatus, statusLabels } from '@/lib/bookings';
-import { cn } from '@/lib/cn';
 
 const statusStyles: Record<BookingStatus, string> = {
 	pending: 'bg-accent text-accent-foreground',
@@ -15,7 +14,10 @@ type StatusBadgeProps = {
 };
 
 export const StatusBadge = ({ status, className }: StatusBadgeProps) => (
-	<Badge variant="secondary" className={cn(statusStyles[status], className)}>
-		{statusLabels[status]}
-	</Badge>
+	<UiStatusBadge
+		status={status}
+		labels={statusLabels}
+		styles={statusStyles}
+		className={className}
+	/>
 );
