@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import { useActionState, useState } from 'react';
 
@@ -101,7 +102,19 @@ export const BookingDetails = ({
 				</div>
 				<div>
 					<dt className="text-muted-foreground">Format</dt>
-					<dd>{formatLabels[booking.format]}</dd>
+					<dd>
+						{formatLabels[booking.format]}
+						{booking.format === 'online' && booking.videoCallUrl && (
+							<>
+								<Link
+									className="text-primary ml-2 underline-offset-4 hover:underline"
+									href={booking.videoCallUrl}
+								>
+									(Join online session)
+								</Link>
+							</>
+						)}
+					</dd>
 				</div>
 				<div className="col-span-2">
 					<dt className="text-muted-foreground">Note</dt>

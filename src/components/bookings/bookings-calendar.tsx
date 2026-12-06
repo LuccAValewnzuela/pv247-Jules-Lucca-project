@@ -1,12 +1,11 @@
 'use client';
 
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileDown } from 'lucide-react';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { Settings } from '@/db/schema';
 import { formatPragueDate, formatTimeRange } from '@/lib/availability';
 import { toPragueDateKey } from '@/lib/bookings';
 import {
@@ -58,7 +57,6 @@ type BookingsCalendarProps = {
 	month: Month;
 	days: CalendarDay[];
 	bookings: MonthBooking[];
-	todayMonthKey: string;
 	isTherapist: boolean;
 	bankIban?: string;
 };
@@ -67,7 +65,6 @@ export const BookingsCalendar = ({
 	month,
 	days,
 	bookings,
-	todayMonthKey,
 	isTherapist,
 	bankIban
 }: BookingsCalendarProps) => {
@@ -128,11 +125,12 @@ export const BookingsCalendar = ({
 						{formatMonthLabel(month)}
 					</h2>
 				</div>
-				{month.key !== todayMonthKey && (
-					<Button asChild variant="outline" size="sm">
-						<Link href={`${baseUrl}?month=${todayMonthKey}`}>Today</Link>
-					</Button>
-				)}
+				<Button asChild variant="secondary">
+					<a href={`${baseUrl}/export`}>
+						<FileDown />
+						Export calendar
+					</a>
+				</Button>
 			</div>
 
 			{legend.length > 0 && (
