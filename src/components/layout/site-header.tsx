@@ -8,15 +8,22 @@ import { Button } from '@/components/ui/button';
 import { MobileNav } from './mobile-nav';
 import { type NavLink, NavLinks } from './nav-links';
 
+const publicLinks: NavLink[] = [
+	{ href: '/pricing', label: 'Pricing' },
+	{ href: '/contact', label: 'Contact' }
+];
+
 const clientLinks: NavLink[] = [
 	{ href: '/my-bookings', label: 'My bookings' },
-	{ href: '/book', label: 'Book a session' }
+	{ href: '/book', label: 'Book a session' },
+	...publicLinks
 ];
 
 const therapistLinks: NavLink[] = [
 	{ href: '/dashboard', label: 'Dashboard' },
 	{ href: '/dashboard/bookings', label: 'Bookings' },
 	{ href: '/dashboard/clients', label: 'Clients' },
+	{ href: '/dashboard/messages', label: 'Messages' },
 	{ href: '/dashboard/availability', label: 'Availability' },
 	{ href: '/dashboard/session-types', label: 'Session types' },
 	{ href: '/dashboard/settings', label: 'Bank settings' }
@@ -27,9 +34,15 @@ const HeaderNav = async () => {
 
 	if (!session) {
 		return (
-			<Button asChild size="sm" className="ml-auto">
-				<Link href="/login">Log in</Link>
-			</Button>
+			<>
+				<NavLinks links={publicLinks} />
+				<div className="ml-auto flex items-center gap-2">
+					<Button asChild size="sm">
+						<Link href="/login">Log in</Link>
+					</Button>
+					<MobileNav links={publicLinks} />
+				</div>
+			</>
 		);
 	}
 

@@ -11,7 +11,7 @@ export const NavLinks = ({ links }: { links: NavLink[] }) => {
 	const pathname = usePathname();
 
 	return (
-		<nav className="hidden items-center gap-1 md:flex">
+		<nav className="hidden items-center gap-1 lg:flex">
 			{links.map(link => (
 				<Link
 					key={link.href}
