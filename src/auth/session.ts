@@ -1,4 +1,5 @@
 import 'server-only';
+import { connection } from 'next/server';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
@@ -8,9 +9,10 @@ import { auth } from '@/auth/auth';
 export type Session = typeof auth.$Infer.Session;
 export type Role = Session['user']['role'];
 
-export const getSession = cache(async () =>
-	auth.api.getSession({ headers: await headers() })
-);
+export const getSession = cache(async () => {
+	await connection();
+	return auth.api.getSession({ headers: await headers() });
+});
 
 // allow only same site relative paths as post login redirect url
 export const safeCallbackUrl = (value: unknown, fallback = '/') =>

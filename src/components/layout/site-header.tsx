@@ -65,7 +65,7 @@ const HeaderNav = async () => {
 
 export const SiteHeader = () => (
 	<header className="border-b">
-		<div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
+		<div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-6 px-4 sm:px-6">
 			<Link href="/" className="font-semibold">
 				{siteName}
 			</Link>
