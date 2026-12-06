@@ -1,7 +1,7 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 
 import { assertTherapist } from '@/auth/session';
@@ -37,6 +37,7 @@ export const createSessionType = async (
 		priceCents: Math.round(Number(price) * 100)
 	});
 
+	updateTag('session-types');
 	revalidatePath(sessionTypesPath);
 	redirect(sessionTypesPath);
 };
@@ -77,6 +78,7 @@ export const updateSessionTypeForm = async (
 		})
 		.where(eq(sessionTypes.id, parsedId.data));
 
+	updateTag('session-types');
 	revalidatePath(sessionTypesPath);
 	redirect(sessionTypesPath);
 };
@@ -108,6 +110,7 @@ export const toggleSessionTypeActive = async (
 		.set({ isActive: !sessionType.isActive })
 		.where(eq(sessionTypes.id, sessionType.id));
 
+	updateTag('session-types');
 	revalidatePath(sessionTypesPath);
 
 	return {};

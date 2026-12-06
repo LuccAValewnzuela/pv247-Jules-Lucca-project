@@ -1,7 +1,7 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 
 import { assertTherapist } from '@/auth/session';
 import { db } from '@/db/client';
@@ -40,7 +40,10 @@ export const createOrUpdateBankSettings = async (
 		return { success: true };
 	});
 
-	if (result.success) revalidatePath('/dashboard/settings');
+	if (result.success) {
+		updateTag('settings');
+		revalidatePath('/dashboard/settings');
+	}
 
 	return result;
 };
