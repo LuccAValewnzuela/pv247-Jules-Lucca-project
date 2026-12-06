@@ -1,6 +1,8 @@
 import z from 'zod';
 
 export type BlogStatus = 'draft' | 'private' | 'public';
+export const blogStatusValues = ['draft', 'private', 'public'] as const;
+export const blogStatusFilterSchema = z.enum(blogStatusValues);
 export const statusLabels: Record<BlogStatus, string> = {
 	draft: 'Draft',
 	private: 'Private',
@@ -32,6 +34,36 @@ export const blogSlugSchema = z
 		/^[a-z0-9]+(?:-[a-z0-9]+)*$/,
 		'Use lowercase letters, numbers and dashes only.'
 	);
+
+export type BlogFilters = {
+	q?: string;
+	category?: string;
+	status?: BlogStatus;
+};
+
+type BlogFilterParams = Record<string, string | string[] | undefined>;
+
+const pickParam = (value: string | string[] | undefined) =>
+	typeof value === 'string' ? value : undefined;
+
+export const parseBlogFilters = (params: BlogFilterParams): BlogFilters => {
+	const q = pickParam(params.q)?.trim().slice(0, 100);
+	const category = pickParam(params.category);
+	const status = pickParam(params.status);
+
+	const parsedCategory = category
+		? blogSlugSchema.safeParse(category)
+		: undefined;
+	const parsedStatus = status
+		? blogStatusFilterSchema.safeParse(status)
+		: undefined;
+
+	return {
+		q: q || undefined,
+		category: parsedCategory?.success ? parsedCategory.data : undefined,
+		status: parsedStatus?.success ? parsedStatus.data : undefined
+	};
+};
 
 export const blogCategoryFormSchema = z.object({
 	name: z

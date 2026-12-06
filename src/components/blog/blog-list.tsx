@@ -3,13 +3,20 @@ import { BlogListItem, type BlogListItemData } from './blog-list-item';
 type BlogsListProps = {
 	blogs: BlogListItemData[];
 	isTherapist: boolean;
+	isFiltered?: boolean;
 };
 
-export const BlogsList = ({ blogs, isTherapist }: BlogsListProps) => {
+export const BlogsList = ({
+	blogs,
+	isTherapist,
+	isFiltered = false
+}: BlogsListProps) => {
 	if (blogs.length === 0) {
 		return (
 			<p className="text-muted-foreground rounded-xl border border-dashed p-6 text-center text-sm">
-				No blog articles published yet.
+				{isFiltered
+					? 'No articles match your filters.'
+					: 'No blog articles published yet.'}
 			</p>
 		);
 	}

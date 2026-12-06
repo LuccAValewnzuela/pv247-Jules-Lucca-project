@@ -1,36 +1,57 @@
-import { getSession, isTherapist } from "@/auth/session";
-import { BlogsList } from "@/components/blog/blog-list";
-import { PageHeader } from "@/components/layout"
-import { Loader } from "@/components/ui/loader"
-import { getPosts } from "@/server/blog"
-import { redirect } from "next/navigation";
-import { Suspense } from "react"
+import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
 
-const Blogs = async () => {
-    const session = await getSession();
-    if(isTherapist(session)) redirect('/dashboard/blog');
+import { getSession, isTherapist } from '@/auth/session';
+import { BlogFilters } from '@/components/blog/blog-filters';
+import { BlogsList } from '@/components/blog/blog-list';
+import { PageHeader } from '@/components/layout';
+import { Loader } from '@/components/ui/loader';
+import { parseBlogFilters } from '@/lib/blog';
+import { getCategories, getPosts } from '@/server/blog';
 
-    const blogArticles = await getPosts({ visibility: 'public' });
+type BlogsProps = Pick<PageProps<'/blog'>, 'searchParams'>;
 
-    return (
-        <section className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-                <h2 className="text-lg font-semibold">Blog Articles</h2>
-                <p className="text-muted-foreground">Check the last articles written by the therapist.</p>
-            </div>
-            <BlogsList blogs={blogArticles} isTherapist={false} />
-        </section>
-    );
+const Blogs = async ({ searchParams }: BlogsProps) => {
+	const session = await getSession();
+	if (isTherapist(session)) redirect('/dashboard/blog');
+
+	const filters = parseBlogFilters(await searchParams);
+	const [categories, blogArticles] = await Promise.all([
+		getCategories(),
+		getPosts({
+			visibility: 'public',
+			search: filters.q,
+			categorySlug: filters.category
+		})
+	]);
+
+	const isFiltered = Boolean(filters.q || filters.category);
+
+	return (
+		<section className="flex flex-col gap-4">
+			<div className="flex flex-col gap-2">
+				<h2 className="text-lg font-semibold">Blog Articles</h2>
+				<p className="text-muted-foreground">
+					Check the last articles written by the therapist.
+				</p>
+			</div>
+			<BlogFilters categories={categories} />
+			<BlogsList
+				blogs={blogArticles}
+				isTherapist={false}
+				isFiltered={isFiltered}
+			/>
+		</section>
+	);
 };
 
-
-const BlogPage = () => (
-    <>
-        <PageHeader title="Blog" />
-        <Suspense fallback={<Loader />}>
-            <Blogs />
-        </Suspense>
-    </>
+const BlogPage = ({ searchParams }: PageProps<'/blog'>) => (
+	<>
+		<PageHeader title="Blog" />
+		<Suspense fallback={<Loader />}>
+			<Blogs searchParams={searchParams} />
+		</Suspense>
+	</>
 );
 
 export default BlogPage;
