@@ -1,5 +1,7 @@
 import z from 'zod';
 
+import type { BlogCategory } from '@/db/schema';
+
 export type BlogStatus = 'draft' | 'private' | 'public';
 export const blogStatusValues = ['draft', 'private', 'public'] as const;
 export const blogStatusFilterSchema = z.enum(blogStatusValues);
@@ -34,6 +36,16 @@ export const blogSlugSchema = z
 		/^[a-z0-9]+(?:-[a-z0-9]+)*$/,
 		'Use lowercase letters, numbers and dashes only.'
 	);
+
+export const slugifyCategoryName = (name: string) =>
+	name
+		.trim()
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-+|-+$/g, '')
+		.slice(0, 120);
 
 export type BlogFilters = {
 	q?: string;
@@ -109,6 +121,7 @@ export type BlogCategoryActionState = {
 	errors?: BlogCategoryFieldErrors;
 	message?: string;
 	success?: boolean;
+	category?: BlogCategory;
 };
 
 export const initialBlogCategoryActionState: BlogCategoryActionState = {};

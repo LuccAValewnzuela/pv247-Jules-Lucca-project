@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useActionState, useEffect } from 'react';
+import { useActionState, useEffect, useState } from 'react';
 
+import { CategoryQuickCreate } from '@/components/blog/category-quick-create';
 import { Button } from '@/components/ui/button';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { FieldError, FormAlert } from '@/components/ui/field-error';
@@ -32,6 +33,7 @@ export const BlogPostForm = ({ categories, blog }: BlogPostFormProps) => {
 		initialBlogPostActionState
 	);
 	const router = useRouter();
+	const [categoryId, setCategoryId] = useState(blog?.categoryId ?? '');
 
 	useEffect(() => {
 		if (state.success) router.push(blogPath);
@@ -42,7 +44,7 @@ export const BlogPostForm = ({ categories, blog }: BlogPostFormProps) => {
 	return (
 		<form
 			action={formAction}
-			className="mx-auto flex w-full max-w-3xl flex-col gap-6 bg-white p-4 rounded-md border"
+			className="mx-auto flex w-full max-w-3xl flex-col gap-6 rounded-md border bg-white p-4"
 		>
 			{blog && <input type="hidden" name="id" value={blog.id} />}
 			<input
@@ -110,7 +112,9 @@ export const BlogPostForm = ({ categories, blog }: BlogPostFormProps) => {
 						placeholder="my-article"
 						required
 					/>
-					<p className="text-muted-foreground mx-2 text-sm">lowercase with dashes (e.g. sleep-article-1)</p>
+					<p className="text-muted-foreground mx-2 text-sm">
+						lowercase with dashes (e.g. sleep-article-1)
+					</p>
 					<FieldError messages={state.errors?.slug} />
 				</Field>
 
@@ -119,7 +123,8 @@ export const BlogPostForm = ({ categories, blog }: BlogPostFormProps) => {
 					<NativeSelect
 						id="categoryId"
 						name="categoryId"
-						defaultValue={blog?.categoryId ?? ''}
+						value={categoryId}
+						onChange={event => setCategoryId(event.target.value)}
 						required
 					>
 						<NativeSelectOption value="">Select a category</NativeSelectOption>
@@ -133,7 +138,9 @@ export const BlogPostForm = ({ categories, blog }: BlogPostFormProps) => {
 				</Field>
 			</div>
 
-			<div className="bg-white rounded-md flex flex-col gap-3 px-4 py-3">
+			<CategoryQuickCreate onCreated={category => setCategoryId(category.id)} />
+
+			<div className="flex flex-col gap-3 rounded-md bg-white px-4 py-3">
 				<FormAlert message={state.message} />
 				{!hasCategories && (
 					<p className="text-muted-foreground text-sm">

@@ -76,7 +76,13 @@ export const createBlogCategory = async (
 
 	revalidateBlog();
 
-	return { success: true };
+	const [category] = await db
+		.select()
+		.from(blogCategories)
+		.where(eq(blogCategories.slug, slug))
+		.limit(1);
+
+	return { success: true, category };
 };
 
 export const updateBlogCategory = async (
