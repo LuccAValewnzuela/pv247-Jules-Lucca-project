@@ -34,6 +34,15 @@ yarn-error.log*
 .env*
 !.env.example
 
+# local sqlite database
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+*.db.bak
+*.sqlite
+*.sqlite-journal
+
 # vercel
 .vercel
 
