@@ -176,13 +176,17 @@ export const createTherapistBookingSchema = bookingDetailsSchema
 
 export const bookingIdSchema = z.string().regex(ID_PATTERN, 'Invalid booking');
 
-export const cancelBookingSchema = bookingIdSchema;
+export const cancelBookingSchema = z.object({
+	bookingId: bookingIdSchema,
+	reason: z.string().optional()
+});
 
 export const rescheduleBookingSchema = z.object({
 	bookingId: bookingIdSchema,
 	startsAt: z
 		.string()
-		.regex(DATE_TIME_LOCAL_PATTERN, 'Use a valid date and time')
+		.regex(DATE_TIME_LOCAL_PATTERN, 'Use a valid date and time'),
+	reason: z.string().optional()
 });
 
 export type BookingFieldErrors = Partial<

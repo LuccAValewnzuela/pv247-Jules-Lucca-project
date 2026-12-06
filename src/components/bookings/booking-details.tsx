@@ -11,7 +11,9 @@ import {
 	DialogHeader,
 	DialogTitle
 } from '@/components/ui/dialog';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { FormAlert } from '@/components/ui/field-error';
+import { Input } from '@/components/ui/input';
 import {
 	formatDuration,
 	formatPriceCents,
@@ -168,27 +170,38 @@ export const BookingDetails = ({
 					{confirmingCancel ? (
 						<form
 							action={cancelAction}
-							className="flex flex-wrap items-center justify-end gap-2"
+							className="flex w-full flex-col gap-3"
 						>
 							<input type="hidden" name="bookingId" value={booking.id} />
-							<p className="text-muted-foreground mr-auto text-sm">
-								Cancel this booking?
-							</p>
-							<Button
-								type="button"
-								variant="outline"
-								disabled={cancelPending}
-								onClick={() => setConfirmingCancel(false)}
-							>
-								Keep booking
-							</Button>
-							<Button
-								type="submit"
-								variant="destructive"
-								disabled={cancelPending}
-							>
-								{cancelPending ? 'Cancelling...' : 'Yes, cancel'}
-							</Button>
+							<Field>
+								<FieldLabel htmlFor="cancel-reason">Reason (optional)</FieldLabel>
+								<Input
+									id="cancel-reason"
+									name="reason"
+									placeholder="Why is this booking being cancelled?"
+									disabled={cancelPending}
+								/>
+							</Field>
+							<div className="flex flex-wrap items-center justify-end gap-2">
+								<p className="text-muted-foreground mr-auto text-sm">
+									Cancel this booking?
+								</p>
+								<Button
+									type="button"
+									variant="outline"
+									disabled={cancelPending}
+									onClick={() => setConfirmingCancel(false)}
+								>
+									Keep booking
+								</Button>
+								<Button
+									type="submit"
+									variant="destructive"
+									disabled={cancelPending}
+								>
+									{cancelPending ? 'Cancelling...' : 'Yes, cancel'}
+								</Button>
+							</div>
 						</form>
 					) : (
 						<>

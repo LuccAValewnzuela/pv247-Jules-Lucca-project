@@ -1,17 +1,39 @@
-'use server';
-import { EmailActionState, EmailInfo } from '@/lib/email';
+import 'server-only';
+
 import { Resend } from 'resend';
 
-const RESEND_API = process.env.RESEND_API_KEY;
+import { EmailActionState, EmailInfo } from '@/lib/email';
 
-const resend = new Resend(RESEND_API);
+const resend = process.env.RESEND_API_KEY
+	? new Resend(process.env.RESEND_API_KEY)
+	: null;
 
-const sendEmail = async ({from, to, subject, body} : EmailInfo): Promise<EmailActionState> => {
-    const { data, error } = await resend.emails.send({ from, to, subject, html: body });
+export const sendEmail = async ({
+	from,
+	to,
+	subject,
+	body
+}: EmailInfo): Promise<EmailActionState> => {
+	if (!resend) {
+		return {
+			success: false,
+			error: { status: null, message: 'Email service is not configured.' }
+		};
+	}
 
-    if(error) {
-        return { success: false, error: { status: error.statusCode, message: error.message } };
-    }
+	const { data, error } = await resend.emails.send({
+		from,
+		to,
+		subject,
+		html: body
+	});
 
-    return { success: true, message: data.id };
+	if (error) {
+		return {
+			success: false,
+			error: { status: error.statusCode, message: error.message }
+		};
+	}
+
+	return { success: true, message: data?.id };
 };

@@ -1,31 +1,32 @@
-import { BookingFormat } from "./bookings";
+import { formatPragueDate, formatTimeRange } from '@/lib/availability';
+import { BookingFormat } from './bookings';
 
 export type EmailInfo = {
-    from: string;
-    to: string;
-    subject: string;
-    body: string;
+	from: string;
+	to: string;
+	subject: string;
+	body: string;
 };
 
 type ClientInfo = {
-    name: string;
-    email: string;
+	name: string;
+	email: string;
 };
 
 type BookingInfo = {
-    startsAt: Date;
-    endsAt: Date;
-    sessionType: string;
-    format: BookingFormat;
-    notes?: string;
-    videoCallUrl?: string;
+	startsAt: Date;
+	endsAt: Date;
+	sessionType: string;
+	format: BookingFormat;
+	notes?: string | null;
+	videoCallUrl?: string | null;
 };
 
 type EmailContext = {
-    toTherapist: boolean;
-    client: ClientInfo;
-    booking: BookingInfo;
-    reason?: string;
+	toTherapist: boolean;
+	client: ClientInfo;
+	booking: BookingInfo;
+	reason?: string;
 };
 
 type EmailActionError = {
@@ -39,9 +40,20 @@ export type EmailActionState =  {
     success: boolean;
 };
 
+const escapeHtml = (value: string) =>
+	value
+		.replace(/&/g, '&amp;')
+		.replace(/</g, '&lt;')
+		.replace(/>/g, '&gt;')
+		.replace(/"/g, '&quot;')
+		.replace(/'/g, '&#39;');
 
-export const buildBookingEmail = ({toTherapist, client, booking} : EmailContext) => {
-    return `<table width="100%" cellpadding="0" cellspacing="0" style="padding:30px 10px;">
+export const buildBookingEmail = ({ toTherapist, client, booking }: EmailContext) => {
+	const safeClientName = escapeHtml(client.name);
+	const safeClientEmail = escapeHtml(client.email);
+	const safeSessionType = escapeHtml(booking.sessionType);
+
+	return `<table width="100%" cellpadding="0" cellspacing="0" style="padding:30px 10px;">
                 <tr>
                 <td align="center">
                     <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px; background:#ffffff; border-radius:10px; overflow:hidden;">
@@ -52,16 +64,17 @@ export const buildBookingEmail = ({toTherapist, client, booking} : EmailContext)
                     </tr>
                     <tr>
                         <td style="padding:30px;">
-                        <p>Hello ${toTherapist ? 'Therapist' : client.name},</p>
+                        <p>Hello ${toTherapist ? 'Therapist' : safeClientName},</p>
                         <p>${toTherapist ? 'A new session has been booked' : 'Your booking has been confirmed'}.</p>
 
                         <table width="100%" cellpadding="10" style="background:#f5f7f6; border-radius:8px;">
-                            ${toTherapist && `<tr><td><strong>Client:</strong>${client?.name}</td></tr>`}
-                            <tr><td><strong>Date:</strong> ${booking.startsAt}-${booking.endsAt}</td></tr>
-                            <tr><td><strong>Session type:</strong> ${booking.sessionType}</td></tr>
-                            <tr><td><strong>Format:</strong> ${booking.format === "in_person" ? "In person" : "Online" }</td></tr>
-                            ${booking.videoCallUrl && `<tr><td><strong>Video call link:</strong> ${booking.videoCallUrl}</td></tr>`}
-                            ${booking.notes && `<tr><td><strong>Notes:</strong> ${booking.notes}</td></tr>`}
+                            ${toTherapist ? `<tr><td><strong>Client:</strong> ${safeClientName} (${safeClientEmail})</td></tr>` : ''}
+                            <tr><td><strong>Date:</strong> ${formatPragueDate(booking.startsAt)}</td></tr>
+                            <tr><td><strong>Time:</strong> ${formatTimeRange(booking.startsAt, booking.endsAt)}</td></tr>
+                            <tr><td><strong>Session type:</strong> ${safeSessionType}</td></tr>
+                            <tr><td><strong>Format:</strong> ${booking.format === 'in_person' ? 'In person' : 'Online'}</td></tr>
+                            ${booking.videoCallUrl ? `<tr><td><strong>Video call link:</strong> ${escapeHtml(booking.videoCallUrl)}</td></tr>` : ''}
+                            ${booking.notes ? `<tr><td><strong>Notes:</strong> ${escapeHtml(booking.notes)}</td></tr>` : ''}
                         </table>
 
                         <p>Please log in to your account to view the booking details.</p>
@@ -74,8 +87,12 @@ export const buildBookingEmail = ({toTherapist, client, booking} : EmailContext)
             </table>`;
 };
 
-export const buildCancellationEmail = ({toTherapist, client, booking, reason} : EmailContext) => {
-    return `<table width="100%" cellpadding="0" cellspacing="0" style="padding:30px 10px;">
+export const buildCancellationEmail = ({ toTherapist, client, booking, reason }: EmailContext) => {
+	const safeClientName = escapeHtml(client.name);
+	const safeClientEmail = escapeHtml(client.email);
+	const safeSessionType = escapeHtml(booking.sessionType);
+
+	return `<table width="100%" cellpadding="0" cellspacing="0" style="padding:30px 10px;">
                 <tr>
                 <td align="center">
                     <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px; background:#fff; border-radius:10px; overflow:hidden;">
@@ -86,14 +103,15 @@ export const buildCancellationEmail = ({toTherapist, client, booking, reason} : 
                     </tr>
                     <tr>
                         <td style="padding:30px;">
-                        <p>Hello ${toTherapist ? 'Therapist' : client.name},</p>
+                        <p>Hello ${toTherapist ? 'Therapist' : safeClientName},</p>
                         <p>${toTherapist ? 'A booking' : 'Your booking'} has been cancelled.</p>
 
                         <table width="100%" cellpadding="10" style="background:#f5f7f6; border-radius:8px;">
-                            ${toTherapist && `<tr><td><strong>Client:</strong>${client?.name}</td></tr>`}
-                            <tr><td><strong>Date:</strong> ${booking.startsAt}-${booking.endsAt}</td></tr>
-                            <tr><td><strong>Session type:</strong> ${booking.sessionType}</td></tr>
-                            ${reason && `<tr><td><strong>Reason:</strong> ${reason}</td></tr>`}
+                            ${toTherapist ? `<tr><td><strong>Client:</strong> ${safeClientName} (${safeClientEmail})</td></tr>` : ''}
+                            <tr><td><strong>Date:</strong> ${formatPragueDate(booking.startsAt)}</td></tr>
+                            <tr><td><strong>Time:</strong> ${formatTimeRange(booking.startsAt, booking.endsAt)}</td></tr>
+                            <tr><td><strong>Session type:</strong> ${safeSessionType}</td></tr>
+                            ${reason ? `<tr><td><strong>Reason:</strong> ${escapeHtml(reason)}</td></tr>` : ''}
                         </table>
                         </td>
                     </tr>
@@ -103,8 +121,11 @@ export const buildCancellationEmail = ({toTherapist, client, booking, reason} : 
             </table>`;
 };
 
-export const buildRescheduleEmail = ({client, booking, reason} : EmailContext) => {
-    return `<table width="100%" cellpadding="0" cellspacing="0" style="padding:30px 10px;">
+export const buildRescheduleEmail = ({ client, booking, reason }: EmailContext) => {
+	const safeClientName = escapeHtml(client.name);
+	const safeSessionType = escapeHtml(booking.sessionType);
+
+	return `<table width="100%" cellpadding="0" cellspacing="0" style="padding:30px 10px;">
                 <tr>
                 <td align="center">
                     <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px; background:#fff; border-radius:10px; overflow:hidden;">
@@ -115,14 +136,15 @@ export const buildRescheduleEmail = ({client, booking, reason} : EmailContext) =
                     </tr>
                     <tr>
                         <td style="padding:30px;">
-                        <p>Hello ${client.name},</p>
+                        <p>Hello ${safeClientName},</p>
                         <p>Your booking has been rescheduled.</p>
 
                         <table width="100%" cellpadding="10" style="background:#edf4f1; border-radius:8px;">
-                            <tr><td><strong>New booking date:</strong> ${booking.startsAt}-${booking.endsAt}</td></tr>
-                            <tr><td><strong>Session type:</strong> ${booking.sessionType}</td></tr>
-                            <tr><td><strong>Format:</strong> ${booking.format === "in_person" ? "In person" : "Online" }</td></tr>
-                            ${reason && `<tr><td><strong>Reason:</strong> ${reason}</td></tr>`}
+                            <tr><td><strong>New booking date:</strong> ${formatPragueDate(booking.startsAt)}</td></tr>
+                            <tr><td><strong>New booking time:</strong> ${formatTimeRange(booking.startsAt, booking.endsAt)}</td></tr>
+                            <tr><td><strong>Session type:</strong> ${safeSessionType}</td></tr>
+                            <tr><td><strong>Format:</strong> ${booking.format === 'in_person' ? 'In person' : 'Online'}</td></tr>
+                            ${reason ? `<tr><td><strong>Reason:</strong> ${escapeHtml(reason)}</td></tr>` : ''}
                         </table>
 
                         <p>If the new time does not work for you, please contact your therapist to discuss alternative arrangements.</p>
