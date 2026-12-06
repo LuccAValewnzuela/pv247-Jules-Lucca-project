@@ -249,7 +249,7 @@ export const updateBlogPost = async (
 	return { success: true };
 };
 
-export const publishBlogPost = async (
+export const toggleBlogPostStatus = async (
 	_prevState: BlogPostActionState,
 	formData: FormData
 ): Promise<BlogPostActionState> => {
@@ -262,20 +262,17 @@ export const publishBlogPost = async (
 
 	const post = await db.query.blogPosts.findFirst({
 		where: eq(blogPosts.id, parsedId.data),
-		columns: { id: true, slug: true, publishedAt: true }
+		columns: { id: true, slug: true, isPublic: true, publishedAt: true }
 	});
 	if (!post) {
 		return { message: 'Post not found.' };
 	}
 
-	if (post.publishedAt) {
-		return { message: 'Post is already published.', success: true };
-	}
+	const next = post.publishedAt
+		? { isPublic: !post.isPublic }
+		: { publishedAt: new Date(), isPublic: true };
 
-	await db
-		.update(blogPosts)
-		.set({ publishedAt: new Date() })
-		.where(eq(blogPosts.id, post.id));
+	await db.update(blogPosts).set(next).where(eq(blogPosts.id, post.id));
 
 	revalidateBlog(post.slug);
 

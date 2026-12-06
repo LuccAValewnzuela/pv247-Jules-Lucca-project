@@ -17,6 +17,7 @@ const publicLinks: NavLink[] = [
 const clientLinks: NavLink[] = [
 	{ href: '/my-bookings', label: 'My bookings' },
 	{ href: '/book', label: 'Book a session' },
+	{ href: '/blog', label: 'Read blog' },
 	...publicLinks
 ];
 
@@ -27,7 +28,8 @@ const therapistLinks: NavLink[] = [
 	{ href: '/dashboard/messages', label: 'Messages' },
 	{ href: '/dashboard/availability', label: 'Availability' },
 	{ href: '/dashboard/session-types', label: 'Session types' },
-	{ href: '/dashboard/settings', label: 'Bank settings' }
+	{ href: '/dashboard/settings', label: 'Bank settings' },
+	{ href: '/dashboard/blog', label: 'Blog' }
 ];
 
 const HeaderNav = async () => {

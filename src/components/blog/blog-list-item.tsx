@@ -1,12 +1,14 @@
-import { BlogPost } from '@/db/schema';
+import { MoveRight, SquarePen } from 'lucide-react';
+import Link from 'next/link';
+
+import { Button } from '@/components/ui/button';
+import type { BlogPost } from '@/db/schema';
 import { formatPragueDate } from '@/lib/availability';
 import { getBlogStatus } from '@/lib/blog';
 
+import { BlogPostAdminActions } from './blog-post-admin-actions';
 import { CategoryBadge } from './category-badge';
 import { StatusBadge } from './status-badge';
-import { Button } from '../ui/button';
-import Link from 'next/link';
-import { MoveRight, SquarePen } from 'lucide-react';
 
 export type BlogListItemData = Omit<BlogPost, 'content'> & {
 	categoryName: string;
@@ -40,20 +42,23 @@ export const BlogListItem = ({ blog, isTherapist }: BlogListItemProps) => (
 
 			<p className="text-md">{blog.excerpt}</p>
 
-			<div className='flex flex-row justify-end'>
+			<div className="flex flex-wrap items-center justify-end gap-2">
 				{isTherapist && (
-					<Button asChild variant="outline">
-						<Link href={`/dashboard`} >
-							<SquarePen />
-							Edit article
-						</Link>
-					</Button>
+					<>
+						<Button asChild variant="outline">
+							<Link href={`/dashboard/blog/${blog.id}`}>
+								Edit article
+								<SquarePen />
+							</Link>
+						</Button>
+						<BlogPostAdminActions post={blog} />
+					</>
 				)}
 
-				<Button asChild variant="default" >
-					<Link href={`/`}>
-						<MoveRight />
+				<Button asChild variant="default">
+					<Link href={`/blog/${blog.slug}`}>
 						Read article
+						<MoveRight />
 					</Link>
 				</Button>
 			</div>
