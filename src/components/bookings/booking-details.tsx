@@ -28,6 +28,8 @@ import type { MonthBooking } from '@/server/bookings';
 
 import { RescheduleForm } from './reschedule-form';
 import { StatusBadge } from './status-badge';
+import { Field, FieldLabel } from '../ui/field';
+import { Input } from '../ui/input';
 
 type BookingDetailsProps = {
 	booking: MonthBooking;
@@ -168,27 +170,37 @@ export const BookingDetails = ({
 					{confirmingCancel ? (
 						<form
 							action={cancelAction}
-							className="flex flex-wrap items-center justify-end gap-2"
+							className="flex w-full flex-col gap-3"
 						>
 							<input type="hidden" name="bookingId" value={booking.id} />
-							<p className="text-muted-foreground mr-auto text-sm">
-								Cancel this booking?
-							</p>
-							<Button
-								type="button"
-								variant="outline"
-								disabled={cancelPending}
-								onClick={() => setConfirmingCancel(false)}
-							>
-								Keep booking
-							</Button>
-							<Button
-								type="submit"
-								variant="destructive"
-								disabled={cancelPending}
-							>
-								{cancelPending ? 'Cancelling...' : 'Yes, cancel'}
-							</Button>
+							<Field>
+								<FieldLabel htmlFor="cancel-reason">Reason (optional)</FieldLabel>
+								<Input
+									id="cancel-reason"
+									name="reason"
+									disabled={cancelPending}
+								/>
+							</Field>
+							<div className="flex flex-wrap items-center justify-end gap-2">
+								<p className="text-muted-foreground mr-auto text-sm">
+									Cancel this booking?
+								</p>
+								<Button
+									type="button"
+									variant="outline"
+									disabled={cancelPending}
+									onClick={() => setConfirmingCancel(false)}
+								>
+									Keep booking
+								</Button>
+								<Button
+									type="submit"
+									variant="destructive"
+									disabled={cancelPending}
+								>
+									{cancelPending ? 'Cancelling...' : 'Yes, cancel'}
+								</Button>
+							</div>
 						</form>
 					) : (
 						<>
