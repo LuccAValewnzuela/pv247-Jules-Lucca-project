@@ -11,9 +11,7 @@ import {
 	DialogHeader,
 	DialogTitle
 } from '@/components/ui/dialog';
-import { Field, FieldLabel } from '@/components/ui/field';
 import { FormAlert } from '@/components/ui/field-error';
-import { Input } from '@/components/ui/input';
 import {
 	formatDuration,
 	formatPriceCents,
@@ -180,7 +178,6 @@ export const BookingDetails = ({
 								<Input
 									id="cancel-reason"
 									name="reason"
-									placeholder="Why is this booking being cancelled?"
 									disabled={cancelPending}
 								/>
 							</Field>

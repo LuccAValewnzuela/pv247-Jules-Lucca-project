@@ -22,6 +22,7 @@ import {
 	createTherapistBookingSchema,
 	createVideoCallUrl,
 	rescheduleBookingSchema,
+	toPragueDateKey,
 	toSlotOptions,
 	type BookingActionState,
 	type BookingFieldErrors,
@@ -50,6 +51,9 @@ const revalidateBookingPaths = () => {
 	revalidatePath(myBookingsPath);
 	revalidatePath(dashboardBookingsPath);
 };
+
+const monthPath = (base: string, date: Date) =>
+	`${base}?month=${toPragueDateKey(date).slice(0, 7)}`;
 
 const optionalFormText = (value: unknown) => {
 	if (typeof value !== 'string') return undefined;
@@ -256,7 +260,7 @@ export const createBooking = async (
 	}
 
 	revalidateBookingPaths();
-	redirect(myBookingsPath);
+	redirect(monthPath(myBookingsPath, result.booking.startsAt));
 };
 
 export const createTherapistBooking = async (
@@ -388,7 +392,7 @@ export const createTherapistBooking = async (
 	}
 
 	revalidateBookingPaths();
-	redirect(dashboardBookingsPath);
+	redirect(monthPath(dashboardBookingsPath, result.booking.startsAt));
 };
 
 export const confirmBooking = async (
@@ -475,7 +479,7 @@ export const confirmBooking = async (
 	}
 
 	revalidateBookingPaths();
-	redirect(dashboardBookingsPath);
+	redirect(monthPath(dashboardBookingsPath, result.booking.startsAt));
 };
 
 export const rescheduleBooking = async (
@@ -594,7 +598,7 @@ export const rescheduleBooking = async (
 	}
 
 	revalidateBookingPaths();
-	redirect(dashboardBookingsPath);
+	redirect(monthPath(dashboardBookingsPath, result.booking.startsAt));
 };
 
 export const cancelBooking = async (
@@ -680,6 +684,10 @@ export const cancelBooking = async (
 
 
 	revalidateBookingPaths();
-	if(therapist) redirect(dashboardBookingsPath);
-	else redirect(myBookingsPath);
+	redirect(
+		monthPath(
+			therapist ? dashboardBookingsPath : myBookingsPath,
+			result.booking.startsAt
+		)
+	);
 };
