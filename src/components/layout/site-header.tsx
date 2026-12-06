@@ -4,6 +4,7 @@ import { Suspense } from 'react';
 import { getSession } from '@/auth/session';
 import { LogoutButton } from '@/components/auth/logout-button';
 import { Button } from '@/components/ui/button';
+import { siteName } from '@/lib/site';
 
 import { MobileNav } from './mobile-nav';
 import { type NavLink, NavLinks } from './nav-links';
@@ -64,7 +65,7 @@ export const SiteHeader = () => (
 	<header className="border-b">
 		<div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
 			<Link href="/" className="font-semibold">
-				Therapist Booking
+				{siteName}
 			</Link>
 			<Suspense>
 				<HeaderNav />
