@@ -1,6 +1,7 @@
 import { MapPin, Video } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Suspense } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +11,7 @@ import {
 	CardHeader,
 	CardTitle
 } from '@/components/ui/card';
+import { Loader } from '@/components/ui/loader';
 import { formatPriceCents } from '@/lib/availability';
 import { getPricingSessionTypes } from '@/server/session-types';
 import { getBusinessName } from '@/server/settings';
@@ -32,7 +34,7 @@ const formats = [
 	}
 ];
 
-const HomePage = async () => {
+const HomeContent = async () => {
 	const [businessName, sessionTypes] = await Promise.all([
 		getBusinessName(),
 		getPricingSessionTypes()
@@ -91,41 +93,49 @@ const HomePage = async () => {
 					</ul>
 				</section>
 			)}
-
-			<section aria-labelledby="formats-title" className="flex flex-col gap-4">
-				<h2 id="formats-title" className="text-2xl font-semibold">
-					In person or online
-				</h2>
-				<ul className="grid gap-4 sm:grid-cols-2">
-					{formats.map(format => (
-						<li key={format.title}>
-							<Card className="h-full">
-								<CardHeader className="flex flex-row items-center gap-3">
-									<format.icon className="text-primary size-5" aria-hidden />
-									<CardTitle>{format.title}</CardTitle>
-								</CardHeader>
-								<CardContent className="text-muted-foreground text-sm">
-									{format.text}
-								</CardContent>
-							</Card>
-						</li>
-					))}
-				</ul>
-			</section>
-
-			<section className="bg-muted/50 flex flex-col items-start gap-4 rounded-xl p-6 sm:flex-row sm:items-center sm:justify-between">
-				<div className="flex flex-col gap-1">
-					<h2 className="text-lg font-semibold">A question before booking?</h2>
-					<p className="text-muted-foreground text-sm">
-						Send a message and you will get an answer by email.
-					</p>
-				</div>
-				<Button asChild variant="outline">
-					<Link href="/contact">Contact</Link>
-				</Button>
-			</section>
 		</>
 	);
 };
+
+const HomePage = () => (
+	<>
+		<Suspense fallback={<Loader />}>
+			<HomeContent />
+		</Suspense>
+
+		<section aria-labelledby="formats-title" className="flex flex-col gap-4">
+			<h2 id="formats-title" className="text-2xl font-semibold">
+				In person or online
+			</h2>
+			<ul className="grid gap-4 sm:grid-cols-2">
+				{formats.map(format => (
+					<li key={format.title}>
+						<Card className="h-full">
+							<CardHeader className="flex flex-row items-center gap-3">
+								<format.icon className="text-primary size-5" aria-hidden />
+								<CardTitle>{format.title}</CardTitle>
+							</CardHeader>
+							<CardContent className="text-muted-foreground text-sm">
+								{format.text}
+							</CardContent>
+						</Card>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section className="bg-muted/50 flex flex-col items-start gap-4 rounded-xl p-6 sm:flex-row sm:items-center sm:justify-between">
+			<div className="flex flex-col gap-1">
+				<h2 className="text-lg font-semibold">A question before booking?</h2>
+				<p className="text-muted-foreground text-sm">
+					Send a message and you will get an answer by email.
+				</p>
+			</div>
+			<Button asChild variant="outline">
+				<Link href="/contact">Contact</Link>
+			</Button>
+		</section>
+	</>
+);
 
 export default HomePage;

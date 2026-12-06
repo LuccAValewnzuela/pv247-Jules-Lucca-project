@@ -1,6 +1,6 @@
 import 'server-only';
 import { asc, eq } from 'drizzle-orm';
-import { cacheLife, cacheTag } from 'next/cache';
+import { connection } from 'next/server';
 
 import { db } from '@/db/client';
 import { sessionTypes } from '@/db/schema';
@@ -10,9 +10,7 @@ export const getSessionTypes = async () => {
 };
 
 export const getPricingSessionTypes = async () => {
-	'use cache';
-	cacheLife('hours');
-	cacheTag('session-types');
+	await connection();
 
 	return db
 		.select({
