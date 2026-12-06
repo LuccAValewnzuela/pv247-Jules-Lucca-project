@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { requireTherapist } from '@/auth/session';
@@ -6,6 +7,8 @@ import { BankSettingsForm } from '@/components/settings/bank-settings-form';
 import { Card, CardContent } from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 import { getBankSettings } from '@/server/settings';
+
+export const metadata: Metadata = { title: 'Bank settings' };
 
 const SettingsForm = async () => {
 	await requireTherapist('/dashboard/settings');

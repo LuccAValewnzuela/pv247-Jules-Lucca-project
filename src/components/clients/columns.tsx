@@ -30,7 +30,7 @@ export const columns: ColumnDef<ClientListItem>[] = [
 		accessorKey: 'phone',
 		size: 150,
 		header: 'Phone',
-		cell: ({ getValue }) => getValue<string | null>() ?? '—'
+		cell: ({ getValue }) => getValue<string | null>() ?? '-'
 	},
 	{
 		accessorKey: 'hasAccount',

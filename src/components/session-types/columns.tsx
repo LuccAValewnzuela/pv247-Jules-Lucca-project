@@ -24,7 +24,7 @@ export const columns: ColumnDef<SessionType>[] = [
 		header: 'Description',
 		cell: ({ getValue }) => (
 			<span className="text-muted-foreground line-clamp-2 whitespace-normal">
-				{getValue<string>() || '—'}
+				{getValue<string>() || '-'}
 			</span>
 		)
 	},

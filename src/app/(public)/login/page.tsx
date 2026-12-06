@@ -15,7 +15,11 @@ import {
 } from '@/components/ui/card';
 import { Loader } from '@/components/ui/loader';
 
-export const metadata: Metadata = { title: 'Log in' };
+export const metadata: Metadata = {
+	title: 'Log in',
+	description:
+		'Log in with your Google account to book and manage your sessions.'
+};
 
 type LoginContentProps = Pick<PageProps<'/login'>, 'searchParams'>;
 

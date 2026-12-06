@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from 'next/font/google';
 
 import { SiteHeader } from '@/components/layout';
 import { Toaster } from '@/components/ui/sonner';
+import { siteName, siteUrl } from '@/lib/site';
 
 import './globals.css';
 
@@ -17,12 +18,18 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+	metadataBase: new URL(siteUrl),
 	title: {
-		default: 'Therapist Booking',
-		template: '%s | Therapist Booking'
+		default: siteName,
+		template: `%s | ${siteName}`
 	},
 	description:
-		'Book therapy sessions online — browse availability, choose a session type and format, and manage your bookings.'
+		'Book therapy sessions online - browse availability, choose a session type and format, and manage your bookings.',
+	openGraph: {
+		siteName,
+		type: 'website',
+		locale: 'en_US'
+	}
 };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {

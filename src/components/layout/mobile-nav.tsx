@@ -18,7 +18,12 @@ import { type NavLink } from './nav-links';
 export const MobileNav = ({ links }: { links: NavLink[] }) => (
 	<Sheet>
 		<SheetTrigger asChild>
-			<Button variant="ghost" size="icon" className="lg:hidden">
+			<Button
+				variant="ghost"
+				size="icon"
+				className="lg:hidden"
+				aria-label="Open menu"
+			>
 				<Menu />
 			</Button>
 		</SheetTrigger>

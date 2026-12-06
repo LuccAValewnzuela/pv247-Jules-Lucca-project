@@ -28,7 +28,7 @@ export const ClientContactCard = ({ client }: ClientContactCardProps) => (
 							{client.phone}
 						</a>
 					) : (
-						'—'
+						'-'
 					)}
 				</dd>
 				<dt className="text-muted-foreground">Account</dt>
