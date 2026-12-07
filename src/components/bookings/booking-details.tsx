@@ -20,16 +20,21 @@ import {
 } from '@/lib/availability';
 import {
 	canCancel,
+	canComplete,
 	formatLabels,
 	initialBookingActionState
 } from '@/lib/bookings';
-import { cancelBooking, confirmBooking } from '@/server/booking-actions';
+import {
+	cancelBooking,
+	completeBooking,
+	confirmBooking
+} from '@/server/booking-actions';
 import type { MonthBooking } from '@/server/bookings';
 
-import { RescheduleForm } from './reschedule-form';
-import { StatusBadge } from './status-badge';
 import { Field, FieldLabel } from '../ui/field';
 import { Input } from '../ui/input';
+import { RescheduleForm } from './reschedule-form';
+import { StatusBadge } from './status-badge';
 
 type BookingDetailsProps = {
 	booking: MonthBooking;
@@ -69,10 +74,16 @@ export const BookingDetails = ({
 		cancelBooking,
 		initialBookingActionState
 	);
+	const [completeState, completeAction, completePending] = useActionState(
+		completeBooking,
+		initialBookingActionState
+	);
 
 	const isOpen = booking.status === 'pending' || booking.status === 'confirmed';
 	const cancellable = canCancel(booking.status, booking.startsAt, isTherapist);
-	const busy = confirmPending || cancelPending;
+	const completable =
+		isTherapist && canComplete(booking.status, booking.startsAt);
+	const busy = confirmPending || cancelPending || completePending;
 
 	return (
 		<>
@@ -164,17 +175,17 @@ export const BookingDetails = ({
 			)}
 			<FormAlert message={confirmState.message} />
 			<FormAlert message={cancelState.message} />
+			<FormAlert message={completeState.message} />
 
 			{isOpen && !rescheduling && (
 				<DialogFooter>
 					{confirmingCancel ? (
-						<form
-							action={cancelAction}
-							className="flex w-full flex-col gap-3"
-						>
+						<form action={cancelAction} className="flex w-full flex-col gap-3">
 							<input type="hidden" name="bookingId" value={booking.id} />
 							<Field>
-								<FieldLabel htmlFor="cancel-reason">Reason (optional)</FieldLabel>
+								<FieldLabel htmlFor="cancel-reason">
+									Reason (optional)
+								</FieldLabel>
 								<Input
 									id="cancel-reason"
 									name="reason"
@@ -229,6 +240,14 @@ export const BookingDetails = ({
 									<input type="hidden" name="bookingId" value={booking.id} />
 									<Button type="submit" disabled={busy}>
 										{confirmPending ? 'Confirming...' : 'Confirm booking'}
+									</Button>
+								</form>
+							)}
+							{completable && (
+								<form action={completeAction}>
+									<input type="hidden" name="bookingId" value={booking.id} />
+									<Button type="submit" disabled={busy}>
+										{completePending ? 'Completing...' : 'Mark as completed'}
 									</Button>
 								</form>
 							)}

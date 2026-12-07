@@ -17,6 +17,7 @@ import { parsePragueDateTimeLocal } from '@/lib/availability';
 import {
 	bookingIdSchema,
 	canCancel,
+	canComplete,
 	cancelBookingSchema,
 	createBookingSchema,
 	createTherapistBookingSchema,
@@ -28,14 +29,19 @@ import {
 	type BookingFieldErrors,
 	type SlotOption
 } from '@/lib/bookings';
+import {
+	buildBookingEmail,
+	buildCancellationEmail,
+	buildRescheduleEmail
+} from '@/lib/email';
 import { getBookableSlots } from '@/server/bookings';
-import { buildBookingEmail, buildCancellationEmail, buildRescheduleEmail } from '@/lib/email';
 import { sendEmail } from '@/server/email-actions';
 
 const bookPath = '/book';
 const myBookingsPath = '/my-bookings';
 const dashboardBookingsPath = '/dashboard/bookings';
-const therapistEmail = process.env.THERAPIST_EMAIL ?? process.env.SEED_THERAPIST_EMAIL;
+const therapistEmail =
+	process.env.THERAPIST_EMAIL ?? process.env.SEED_THERAPIST_EMAIL;
 const fromEmail = process.env.BOOKING_FROM_EMAIL ?? process.env.GMAIL_USER;
 
 type BookingTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -344,34 +350,36 @@ export const createTherapistBooking = async (
 		if (!slot.success) return slot;
 
 		const rows = await tx
-		.insert(bookings)
-		.values({
-			clientId: clientData.id,
-			sessionTypeId: parsed.data.sessionTypeId,
-			availabilityBlockId: slot.availabilityBlockId,
-			priceCents: slot.priceCents,
-			format: parsed.data.format,
-			startsAt,
-			videoCallUrl,
-			endsAt: slot.endsAt,
-			status: 'confirmed',
-			notes: parsed.data.notes || null
-		})
-		.returning();
+			.insert(bookings)
+			.values({
+				clientId: clientData.id,
+				sessionTypeId: parsed.data.sessionTypeId,
+				availabilityBlockId: slot.availabilityBlockId,
+				priceCents: slot.priceCents,
+				format: parsed.data.format,
+				startsAt,
+				videoCallUrl,
+				endsAt: slot.endsAt,
+				status: 'confirmed',
+				notes: parsed.data.notes || null
+			})
+			.returning();
 
-		return { success: true,
-				client: { 
-					name: clientData.name,
-					email: clientData.email
-				},
-				booking: {
-					startsAt: rows[0].startsAt,
-					endsAt: rows[0].endsAt,
-					sessionType: slot.sessionTypeName,
-					format: rows[0].format,
-					notes: rows[0].notes,
-					videoCallUrl: rows[0].videoCallUrl
-				}};
+		return {
+			success: true,
+			client: {
+				name: clientData.name,
+				email: clientData.email
+			},
+			booking: {
+				startsAt: rows[0].startsAt,
+				endsAt: rows[0].endsAt,
+				sessionType: slot.sessionTypeName,
+				format: rows[0].format,
+				notes: rows[0].notes,
+				videoCallUrl: rows[0].videoCallUrl
+			}
+		};
 	});
 
 	if (!result.success) return result;
@@ -423,7 +431,7 @@ export const confirmBooking = async (
 			.from(clients)
 			.where(eq(clients.id, booking.clientId))
 			.limit(1);
-		
+
 		const client = clientRows[0];
 
 		if (!client) {
@@ -431,7 +439,7 @@ export const confirmBooking = async (
 		}
 
 		const sessionType = await tx
-			.select({name: sessionTypes.name})
+			.select({ name: sessionTypes.name })
 			.from(sessionTypes)
 			.where(eq(sessionTypes.id, booking.sessionTypeId))
 			.limit(1);
@@ -445,24 +453,25 @@ export const confirmBooking = async (
 			.set({ status: 'confirmed' })
 			.where(eq(bookings.id, booking.id));
 
-		return { success: true,
-				client: {
-					name: client.name,
-					email: client.email,
-				},
-				booking: {
-					startsAt: booking.startsAt,
-					endsAt: booking.endsAt,
-					sessionType: sessionType[0].name,
-					format: booking.format,
-					notes: booking.notes,
-					videoCallUrl: booking.videoCallUrl
-				}
-		 };
+		return {
+			success: true,
+			client: {
+				name: client.name,
+				email: client.email
+			},
+			booking: {
+				startsAt: booking.startsAt,
+				endsAt: booking.endsAt,
+				sessionType: sessionType[0].name,
+				format: booking.format,
+				notes: booking.notes,
+				videoCallUrl: booking.videoCallUrl
+			}
+		};
 	});
 
 	if (!result.success) return result;
-	
+
 	if (fromEmail) {
 		const emailBody = buildBookingEmail({
 			toTherapist: false,
@@ -480,6 +489,43 @@ export const confirmBooking = async (
 
 	revalidateBookingPaths();
 	redirect(monthPath(dashboardBookingsPath, result.booking.startsAt));
+};
+
+export const completeBooking = async (
+	_prevState: BookingActionState,
+	formData: FormData
+): Promise<BookingActionState> => {
+	await assertTherapist();
+
+	const parsed = bookingIdSchema.safeParse(formData.get('bookingId'));
+	if (!parsed.success) {
+		return { message: 'Invalid booking.' };
+	}
+
+	const bookingRows = await db
+		.select({ status: bookings.status, startsAt: bookings.startsAt })
+		.from(bookings)
+		.where(eq(bookings.id, parsed.data))
+		.limit(1);
+	const booking = bookingRows[0];
+
+	if (!booking) {
+		return { message: 'Booking not found.' };
+	}
+
+	if (!canComplete(booking.status, booking.startsAt)) {
+		return {
+			message: 'Only confirmed sessions that have started can be completed.'
+		};
+	}
+
+	await db
+		.update(bookings)
+		.set({ status: 'completed' })
+		.where(eq(bookings.id, parsed.data));
+
+	revalidateBookingPaths();
+	redirect(monthPath(dashboardBookingsPath, booking.startsAt));
 };
 
 export const rescheduleBooking = async (
@@ -526,7 +572,7 @@ export const rescheduleBooking = async (
 			.limit(1);
 		const client = clientRows[0];
 
-		if(!client) {
+		if (!client) {
 			return { message: 'Client not found.' };
 		}
 
@@ -547,40 +593,41 @@ export const rescheduleBooking = async (
 			.where(eq(bookings.id, booking.id));
 
 		const rows = await tx
-		.insert(bookings)
-		.values({
-			clientId: booking.clientId,
-			sessionTypeId: booking.sessionTypeId,
-			availabilityBlockId: slot.availabilityBlockId,
-			priceCents: booking.priceCents,
-			format: booking.format,
-			startsAt,
-			endsAt: slot.endsAt,
-			status: 'confirmed',
-			videoCallUrl: booking.videoCallUrl,
-			notes: booking.notes,
-			rescheduledFromId: booking.id
-		})
-		.returning();
+			.insert(bookings)
+			.values({
+				clientId: booking.clientId,
+				sessionTypeId: booking.sessionTypeId,
+				availabilityBlockId: slot.availabilityBlockId,
+				priceCents: booking.priceCents,
+				format: booking.format,
+				startsAt,
+				endsAt: slot.endsAt,
+				status: 'confirmed',
+				videoCallUrl: booking.videoCallUrl,
+				notes: booking.notes,
+				rescheduledFromId: booking.id
+			})
+			.returning();
 
-		return { success: true,
-				client: {
-					name: client.name,
-					email: client.email
-				},
-				booking: {
-					startsAt: rows[0].startsAt,
-					endsAt: rows[0].endsAt,
-					sessionType: slot.sessionTypeName,
-					format: rows[0].format,
-					notes: rows[0].notes,
-					videoCallUrl: rows[0].videoCallUrl
-				}
-		 };
+		return {
+			success: true,
+			client: {
+				name: client.name,
+				email: client.email
+			},
+			booking: {
+				startsAt: rows[0].startsAt,
+				endsAt: rows[0].endsAt,
+				sessionType: slot.sessionTypeName,
+				format: rows[0].format,
+				notes: rows[0].notes,
+				videoCallUrl: rows[0].videoCallUrl
+			}
+		};
 	});
 
 	if (!result.success) return result;
-	
+
 	if (fromEmail) {
 		const emailBody = buildRescheduleEmail({
 			toTherapist: false,
@@ -634,10 +681,10 @@ export const cancelBooking = async (
 		}
 
 		const sessionType = await tx
-			.select({name: sessionTypes.name})
+			.select({ name: sessionTypes.name })
 			.from(sessionTypes)
 			.where(eq(sessionTypes.id, row.booking.sessionTypeId))
-			.limit(1)
+			.limit(1);
 
 		await tx
 			.update(bookings)
@@ -648,24 +695,25 @@ export const cancelBooking = async (
 			})
 			.where(eq(bookings.id, parsed.data.bookingId));
 
-		return { success: true,
-				client: {
-					name: row.client.name,
-					email: row.client.email,
-				},
-				booking: {
-					startsAt: row.booking.startsAt,
-					endsAt: row.booking.endsAt,
-					sessionType: sessionType[0].name,
-					format: row.booking.format,
-					notes: row.booking.notes,
-					videoCallUrl: row.booking.videoCallUrl
-				}
-		 };
+		return {
+			success: true,
+			client: {
+				name: row.client.name,
+				email: row.client.email
+			},
+			booking: {
+				startsAt: row.booking.startsAt,
+				endsAt: row.booking.endsAt,
+				sessionType: sessionType[0].name,
+				format: row.booking.format,
+				notes: row.booking.notes,
+				videoCallUrl: row.booking.videoCallUrl
+			}
+		};
 	});
 
 	if (!result.success) return result;
-	
+
 	if (fromEmail && therapistEmail) {
 		const emailBody = buildCancellationEmail({
 			toTherapist: !therapist,
@@ -681,7 +729,6 @@ export const cancelBooking = async (
 			body: emailBody
 		});
 	}
-
 
 	revalidateBookingPaths();
 	redirect(
