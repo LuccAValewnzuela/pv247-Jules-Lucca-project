@@ -1,7 +1,7 @@
 import 'server-only';
-import { connection } from 'next/server';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { cache } from 'react';
 
 import { auth } from '@/auth/auth';

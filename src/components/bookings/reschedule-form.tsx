@@ -138,8 +138,13 @@ export const RescheduleForm = ({ booking, onClose }: RescheduleFormProps) => {
 			</Field>
 
 			<Field>
-				<FieldLabel htmlFor='reason'>Reason (optional)</FieldLabel>
-				<Input id="reason" name="reason" type="text"disabled={pending || loading} />
+				<FieldLabel htmlFor="reason">Reason (optional)</FieldLabel>
+				<Input
+					id="reason"
+					name="reason"
+					type="text"
+					disabled={pending || loading}
+				/>
 			</Field>
 
 			<FormAlert message={loadError} />

@@ -1,4 +1,5 @@
 import { formatPragueDate, formatTimeRange } from '@/lib/availability';
+
 import { BookingFormat } from './bookings';
 
 export type EmailInfo = {
@@ -30,13 +31,13 @@ type EmailContext = {
 };
 
 type EmailActionError = {
-    message: string;
+	message: string;
 };
 
-export type EmailActionState =  {
-    error? : EmailActionError;
-    message?: string;
-    success: boolean;
+export type EmailActionState = {
+	error?: EmailActionError;
+	message?: string;
+	success: boolean;
 };
 
 const escapeHtml = (value: string) =>
@@ -47,7 +48,11 @@ const escapeHtml = (value: string) =>
 		.replace(/"/g, '&quot;')
 		.replace(/'/g, '&#39;');
 
-export const buildBookingEmail = ({ toTherapist, client, booking }: EmailContext) => {
+export const buildBookingEmail = ({
+	toTherapist,
+	client,
+	booking
+}: EmailContext) => {
 	const safeClientName = escapeHtml(client.name);
 	const safeClientEmail = escapeHtml(client.email);
 	const safeSessionType = escapeHtml(booking.sessionType);
@@ -86,7 +91,12 @@ export const buildBookingEmail = ({ toTherapist, client, booking }: EmailContext
             </table>`;
 };
 
-export const buildCancellationEmail = ({ toTherapist, client, booking, reason }: EmailContext) => {
+export const buildCancellationEmail = ({
+	toTherapist,
+	client,
+	booking,
+	reason
+}: EmailContext) => {
 	const safeClientName = escapeHtml(client.name);
 	const safeClientEmail = escapeHtml(client.email);
 	const safeSessionType = escapeHtml(booking.sessionType);
@@ -120,7 +130,11 @@ export const buildCancellationEmail = ({ toTherapist, client, booking, reason }:
             </table>`;
 };
 
-export const buildRescheduleEmail = ({ client, booking, reason }: EmailContext) => {
+export const buildRescheduleEmail = ({
+	client,
+	booking,
+	reason
+}: EmailContext) => {
 	const safeClientName = escapeHtml(client.name);
 	const safeSessionType = escapeHtml(booking.sessionType);
 

@@ -1,40 +1,37 @@
-import { BlogItemDetail } from "@/components/blog/blog-detail";
-import { PageHeader } from "@/components/layout";
-import { Button } from "@/components/ui/button";
-import { Loader } from "@/components/ui/loader";
-import { getPostBySlug } from "@/server/blog";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { Suspense } from "react";
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 
+import { BlogItemDetail } from '@/components/blog/blog-detail';
+import { PageHeader } from '@/components/layout';
+import { Button } from '@/components/ui/button';
+import { Loader } from '@/components/ui/loader';
+import { getPostBySlug } from '@/server/blog';
 
 type BlogDetailPageProps = {
 	params: Promise<{ slug: string }>;
 };
 
-
-const BlogDetail = async ({ params } : BlogDetailPageProps) => {
+const BlogDetail = async ({ params }: BlogDetailPageProps) => {
 	const { slug } = await params;
 
 	const blogArticle = await getPostBySlug(slug);
-	if(!blogArticle) {
+	if (!blogArticle) {
 		notFound();
 	}
 
 	return <BlogItemDetail blog={blogArticle} />;
 };
 
-const BlogDetailPage = ({ params } : BlogDetailPageProps) => (
+const BlogDetailPage = ({ params }: BlogDetailPageProps) => (
 	<>
 		<PageHeader title="Blog">
 			<Button asChild variant="outline">
-				<Link href='/blog'>
-					Back to blog
-				</Link>
+				<Link href="/blog">Back to blog</Link>
 			</Button>
 		</PageHeader>
 		<Suspense fallback={<Loader />}>
-			<BlogDetail params={params}/>
+			<BlogDetail params={params} />
 		</Suspense>
 	</>
 );
