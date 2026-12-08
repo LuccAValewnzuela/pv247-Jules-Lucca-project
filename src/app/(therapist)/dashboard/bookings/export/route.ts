@@ -34,9 +34,9 @@ export async function GET() {
 		status:
 			event.status === 'pending'
 				? 'TENTATIVE'
-				: event.status === 'confirmed'
-					? 'CONFIRMED'
-					: ('CANCELLED' as IcsStatus)
+				: event.status === 'cancelled'
+					? 'CANCELLED'
+					: ('CONFIRMED' as IcsStatus)
 	}));
 
 	const calendarIcs = buildIcs(icsEvents, {
