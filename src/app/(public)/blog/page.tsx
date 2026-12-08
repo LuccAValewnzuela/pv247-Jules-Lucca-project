@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
@@ -8,6 +9,11 @@ import { PageHeader } from '@/components/layout';
 import { Loader } from '@/components/ui/loader';
 import { parseBlogFilters } from '@/lib/blog';
 import { getCategories, getPosts } from '@/server/blog';
+
+export const metadata: Metadata = {
+	title: 'Blog',
+	description: 'Articles written by the therapist.'
+};
 
 type BlogsProps = Pick<PageProps<'/blog'>, 'searchParams'>;
 

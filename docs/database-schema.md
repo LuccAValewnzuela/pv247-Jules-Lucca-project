@@ -11,7 +11,8 @@ Conventions:
 - Money is stored as integer **cents** (`priceCents`) to avoid floating-point issues.
 - All timestamps are integer **unix epoch seconds**; Drizzle's
   `{ mode: "timestamp" }` maps them to JS `Date` objects.
-- Auth uses **JWT sessions** — no auth/session tables are needed.
+- Auth uses **better-auth**: its `user`, `session`, `account` and `verification`
+  tables live in `src/db/schema/users.ts`, and `user.role` is `client` or `therapist`.
 - Enums are `text` columns with a Drizzle `enum` option (a TypeScript union
   type, e.g. `"pending" | "confirmed" | ...`) — no DB-level enums in SQLite.
 - Defaults use raw SQL (`unixepoch()`, `randomblob()`) so any insert path gets them.

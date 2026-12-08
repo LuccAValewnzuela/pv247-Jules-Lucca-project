@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 
@@ -9,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { parseBlogFilters } from '@/lib/blog';
 import { getCategories, getPosts } from '@/server/blog';
+
+export const metadata: Metadata = { title: 'Blog articles' };
 
 type BlogsProps = Pick<PageProps<'/dashboard/blog'>, 'searchParams'>;
 

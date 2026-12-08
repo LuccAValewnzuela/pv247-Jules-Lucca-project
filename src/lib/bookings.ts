@@ -110,6 +110,12 @@ export const canCancel = (
 	(status === 'pending' || status === 'confirmed') &&
 	(isTherapist || startsAt.getTime() - now.getTime() >= CANCEL_LEAD_MS);
 
+export const canComplete = (
+	status: BookingStatus,
+	startsAt: Date,
+	now = new Date()
+): boolean => status === 'confirmed' && startsAt <= now;
+
 const pragueDateTimeLocalParts = (date: Date) => {
 	const parts = pragueLocalPartsFormatter.formatToParts(date);
 	return (type: Intl.DateTimeFormatPartTypes) =>

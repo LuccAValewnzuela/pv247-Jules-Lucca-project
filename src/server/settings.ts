@@ -1,4 +1,4 @@
-import { cacheLife, cacheTag } from 'next/cache';
+import { connection } from 'next/server';
 
 import { db } from '@/db/client';
 import { Settings, settings } from '@/db/schema';
@@ -9,9 +9,7 @@ export const getBankSettings = async (): Promise<Settings | null> => {
 };
 
 export const getBusinessName = async () => {
-	'use cache';
-	cacheLife('hours');
-	cacheTag('settings');
+	await connection();
 
 	const rows = await db
 		.select({ businessName: settings.businessName })

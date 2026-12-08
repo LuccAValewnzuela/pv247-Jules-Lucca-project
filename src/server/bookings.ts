@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, asc, desc, eq, gte, lt, ne, or } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lt, lte, ne, or } from 'drizzle-orm';
 
 import { db } from '@/db/client';
 import {
@@ -130,6 +130,29 @@ export const getBookingsForCalendar = async (options?: {
 		orderBy: [asc(bookings.startsAt)],
 		with: { sessionType: true, client: true }
 	});
+};
+
+export const getDashboardBookings = async () => {
+	const now = new Date();
+
+	const [pendingCount, toCompleteCount, upcoming] = await Promise.all([
+		db.$count(bookings, eq(bookings.status, 'pending')),
+		db.$count(
+			bookings,
+			and(eq(bookings.status, 'confirmed'), lte(bookings.startsAt, now))
+		),
+		db.query.bookings.findMany({
+			where: and(
+				inArray(bookings.status, ['pending', 'confirmed']),
+				gte(bookings.startsAt, now)
+			),
+			orderBy: [asc(bookings.startsAt)],
+			limit: 5,
+			with: { sessionType: true, client: true }
+		})
+	]);
+
+	return { pendingCount, toCompleteCount, upcoming };
 };
 
 export type ActiveSessionType = Awaited<

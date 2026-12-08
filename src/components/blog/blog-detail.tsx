@@ -26,7 +26,6 @@ export const BlogItemDetail = ({ blog }: BlogItemDetailProps) => (
 			</p>
 		)}
 
-
 		<div className="text-base leading-relaxed whitespace-pre-line">
 			{blog.content}
 		</div>
