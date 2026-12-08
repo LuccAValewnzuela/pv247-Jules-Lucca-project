@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -8,6 +9,8 @@ import { PageHeader } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Loader } from '@/components/ui/loader';
 import { getCategories, getPostById } from '@/server/blog';
+
+export const metadata: Metadata = { title: 'Edit article' };
 
 type UpdateBlogPostProps = Pick<PageProps<'/dashboard/blog/[id]'>, 'params'>;
 

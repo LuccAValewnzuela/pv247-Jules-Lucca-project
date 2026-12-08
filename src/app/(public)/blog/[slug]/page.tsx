@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -10,6 +11,20 @@ import { getPostBySlug } from '@/server/blog';
 
 type BlogDetailPageProps = {
 	params: Promise<{ slug: string }>;
+};
+
+export const generateMetadata = async ({
+	params
+}: BlogDetailPageProps): Promise<Metadata> => {
+	const { slug } = await params;
+	const blogArticle = await getPostBySlug(slug);
+
+	if (!blogArticle) return { title: 'Article not found' };
+
+	return {
+		title: blogArticle.title,
+		description: blogArticle.excerpt ?? undefined
+	};
 };
 
 const BlogDetail = async ({ params }: BlogDetailPageProps) => {

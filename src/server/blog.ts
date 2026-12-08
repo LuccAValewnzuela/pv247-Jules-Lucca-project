@@ -1,5 +1,6 @@
 import 'server-only';
 import { and, asc, desc, eq, isNotNull, isNull, like, or } from 'drizzle-orm';
+import { cache } from 'react';
 
 import { db } from '@/db/client';
 import { blogCategories, blogPosts } from '@/db/schema';
@@ -70,7 +71,7 @@ export const getPosts = async ({
 
 export type BlogPostListItem = Awaited<ReturnType<typeof getPosts>>[number];
 
-export const getPostBySlug = async (slug: string) =>
+export const getPostBySlug = cache(async (slug: string) =>
 	db.query.blogPosts.findFirst({
 		where: and(
 			eq(blogPosts.slug, slug),
@@ -78,7 +79,8 @@ export const getPostBySlug = async (slug: string) =>
 			eq(blogPosts.isPublic, true)
 		),
 		with: { category: true }
-	});
+	})
+);
 
 export const getPostById = async (id: string) =>
 	db.query.blogPosts.findFirst({
