@@ -230,6 +230,7 @@ export const createBooking = async (
 				startsAt,
 				endsAt: slot.endsAt,
 				status: 'pending',
+				videoCallUrl,
 				notes: parsed.data.notes || null
 			})
 			.returning();
